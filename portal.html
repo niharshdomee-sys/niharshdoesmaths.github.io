@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Portal | Niharsh Does Maths</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .portal-box { max-width: 960px; margin: 40px auto; padding: 0 20px; }
+    .login-card { max-width: 420px; margin: 60px auto; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-weight: 600; margin-bottom: 6px; color: var(--navy-dark); }
+    .form-group input, .form-group select {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border-soft);
+      border-radius: 8px; font-size: 0.95rem;
+    }
+    .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 24px; }
+    .filter-btn {
+      background: #fff; border: 1px solid var(--navy-dark); color: var(--navy-dark);
+      padding: 8px 14px; border-radius: 20px; cursor: pointer; font-weight: 600;
+    }
+    .filter-btn.active { background: var(--navy-dark); color: #fff; }
+    .video-wrap {
+      position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden;
+      border-radius: 8px; margin: 12px 0;
+    }
+    .video-wrap iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+    .hidden { display: none; }
+    .status-msg { margin-top: 12px; font-size: 0.92rem; font-weight: 600; min-height: 20px; }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="container nav-content">
+      <div class="brand">
+        <img src="assets/logo.png" alt="Niharsh Does Maths Logo" class="brand-logo" />
+        <span class="brand-title">Niharsh Does Maths</span>
+      </div>
+      <nav>
+        <a href="index.html">Home</a>
+        <button id="logout-btn" class="btn-small hidden" style="border:none; cursor:pointer;">Log Out</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- LOGIN SCREEN -->
+  <div id="login-section" class="portal-box">
+    <div class="card login-card">
+      <h2 style="text-align:left; margin-bottom:16px;">Student & Tutor Login</h2>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="email" placeholder="student@example.com" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="password" placeholder="••••••••" />
+      </div>
+      <button type="button" id="login-btn" class="btn-primary" style="width:100%; border:none; cursor:pointer;">Sign In</button>
+      <p id="login-error" class="status-msg" style="color:#b91c1c;"></p>
+    </div>
+  </div>
+
+  <!-- AUTHENTICATED PORTAL -->
+  <div id="portal-section" class="portal-box hidden">
+
+    <!-- ADMIN UPLOAD PANEL -->
+    <div id="admin-panel" class="card hidden" style="margin-bottom: 32px; border: 2px solid var(--navy-dark);">
+      <span class="tag">Tutor Admin Panel</span>
+      <h3>Upload New Chapter Video & LaTeX PDF</h3>
+      <div class="grid-3" style="margin-top:14px;">
+        <div class="form-group">
+          <label>Class Level</label>
+          <select id="lesson-level">
+            <option value="Form 3 (Grade 9 NCE)">Form 3 (Grade 9 NCE)</option>
+            <option value="Form 4 Maths">Form 4 Maths</option>
+            <option value="Form 4 Additional-Maths">Form 4 Additional-Maths</option>
+            <option value="Form 5 Maths">Form 5 Maths</option>
+            <option value="Form 5 Additional-Maths">Form 5 Additional-Maths</option>
+            <option value="AS-Level Maths">AS-Level Maths</option>
+            <option value="A-Level Maths">A-Level Maths</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Chapter / Worksheet Title</label>
+          <input type="text" id="lesson-title" placeholder="e.g., Differentiation Past Paper Drill" />
+        </div>
+        <div class="form-group">
+          <label>Unlisted YouTube Link</label>
+          <input type="url" id="lesson-youtube" placeholder="https://youtu.be/..." />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Compiled LaTeX PDF File</label>
+        <input type="file" id="lesson-pdf" accept="application/pdf" />
+      </div>
+      <button type="button" id="upload-btn" class="btn-primary" style="border:none; cursor:pointer;">Publish to Student Portal</button>
+      <p id="upload-status" class="status-msg"></p>
+    </div>
+
+    <!-- STUDENT LESSON LIBRARY -->
+    <h2 style="text-align:left; margin-bottom:16px;">Chapter Videos & Worksheets</h2>
+    <div class="filter-bar" id="filter-bar">
+      <button type="button" class="filter-btn active" data-level="All">All Levels</button>
+      <button type="button" class="filter-btn" data-level="Form 3 (Grade 9 NCE)">Form 3</button>
+      <button type="button" class="filter-btn" data-level="Form 4 Maths">Form 4 Maths</button>
+      <button type="button" class="filter-btn" data-level="Form 4 Additional-Maths">Form 4 Additional-Maths</button>
+      <button type="button" class="filter-btn" data-level="Form 5 Maths">Form 5 Maths</button>
+      <button type="button" class="filter-btn" data-level="Form 5 Additional-Maths">Form 5 Additional-Maths</button>
+      <button type="button" class="filter-btn" data-level="AS-Level Maths">AS-Level Maths</button>
+      <button type="button" class="filter-btn" data-level="A-Level Maths">A-Level Maths</button>
+    </div>
+
+    <div id="lessons-grid" class="grid-3"></div>
+  </div>
+
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    const SUPABASE_URL = "https://kaalqpnjlhfdheymlvpa.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_z-BRb3n_l_EijybQac16vg_3uwiwRO_";
+    const ADMIN_EMAIL = "niharshdomee@gmail.com";
+
+    const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    let allLessons = [];
+
+    function toEmbedUrl(url) {
+      if (!url) return "";
+      const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/))([\w-]{11})/);
+      return match ? `https://www.youtube.com/embed/${match[1]}` : "";
+    }
+
+    async function checkSession() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session) {
+        document.getElementById("login-section").classList.add("hidden");
+        document.getElementById("portal-section").classList.remove("hidden");
+        document.getElementById("logout-btn").classList.remove("hidden");
+        if (session.user.email === ADMIN_EMAIL) {
+          document.getElementById("admin-panel").classList.remove("hidden");
+        }
+        loadLessons();
+      } else {
+        document.getElementById("login-section").classList.remove("hidden");
+        document.getElementById("portal-section").classList.add("hidden");
+        document.getElementById("logout-btn").classList.add("hidden");
+      }
+    }
+
+    async function handleLogin() {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const errEl = document.getElementById("login-error");
+
+      if (!email || !password) {
+        errEl.style.color = "#b91c1c";
+        errEl.textContent = "Please enter both email and password.";
+        return;
+      }
+
+      errEl.style.color = "#101d42";
+      errEl.textContent = "Signing in...";
+
+      try {
+        const { error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) {
+          errEl.style.color = "#b91c1c";
+          errEl.textContent = error.message;
+        } else {
+          errEl.textContent = "";
+          checkSession();
+        }
+      } catch (err) {
+        errEl.style.color = "#b91c1c";
+        errEl.textContent = "Error: " + err.message;
+      }
+    }
+
+    document.getElementById("login-btn").addEventListener("click", handleLogin);
+    document.getElementById("password").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") handleLogin();
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+      await sb.auth.signOut();
+      checkSession();
+    });
+
+    document.getElementById("upload-btn").addEventListener("click", async () => {
+      const level = document.getElementById("lesson-level").value;
+      const title = document.getElementById("lesson-title").value.trim();
+      const youtube_url = document.getElementById("lesson-youtube").value.trim();
+      const pdfFile = document.getElementById("lesson-pdf").files[0];
+      const statusEl = document.getElementById("upload-status");
+
+      if (!title) {
+        statusEl.textContent = "Please enter a chapter title.";
+        return;
+      }
+
+      statusEl.textContent = "Uploading...";
+      let pdf_url = "";
+
+      if (pdfFile) {
+        const fileName = `${Date.now()}_${pdfFile.name.replace(/\s+/g, "_")}`;
+        const { error: uploadError } = await sb.storage.from("Worksheet").upload(fileName, pdfFile);
+        if (uploadError) {
+          statusEl.textContent = "PDF upload failed: " + uploadError.message;
+          return;
+        }
+        const { data } = sb.storage.from("Worksheet").getPublicUrl(fileName);
+        pdf_url = data.publicUrl;
+      }
+
+      const { error: dbError } = await sb.from("lessons").insert([{ title, level, youtube_url, pdf_url }]);
+      if (dbError) {
+        statusEl.textContent = "Database error: " + dbError.message;
+      } else {
+        statusEl.textContent = "Published successfully!";
+        document.getElementById("lesson-title").value = "";
+        document.getElementById("lesson-youtube").value = "";
+        document.getElementById("lesson-pdf").value = "";
+        loadLessons();
+      }
+    });
+
+    async function loadLessons() {
+      const { data, error } = await sb.from("lessons").select("*").order("created_at", { ascending: false });
+      if (!error) {
+        allLessons = data;
+        renderLessons("All");
+      }
+    }
+
+    function renderLessons(filterLevel) {
+      const grid = document.getElementById("lessons-grid");
+      const filtered = filterLevel === "All" ? allLessons : allLessons.filter(l => l.level === filterLevel);
+      if (filtered.length === 0) {
+        grid.innerHTML = "<p>No lessons uploaded for this level yet.</p>";
+        return;
+      }
+      grid.innerHTML = filtered.map(l => {
+        const embed = toEmbedUrl(l.youtube_url);
+        return `
+          <div class="card">
+            <span class="tag">${l.level}</span>
+            <h3>${l.title}</h3>
+            ${embed ? `<div class="video-wrap"><iframe src="${embed}" allowfullscreen></iframe></div>` : ""}
+            ${l.pdf_url ? `<a href="${l.pdf_url}" target="_blank" class="btn-primary" style="display:inline-block; margin-top:10px;">Download PDF Notes</a>` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("filter-bar").addEventListener("click", (e) => {
+      if (!e.target.classList.contains("filter-btn")) return;
+      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+      e.target.classList.add("active");
+      renderLessons(e.target.dataset.level);
+    });
+
+    checkSession();
+  </script>
+</body>
+</html>

@@ -1,0 +1,252 @@
+:root {
+  --bg-light: #f3effb;       /* Light purple brand background */
+  --bg-card: #ffffff;
+  --navy-dark: #101d42;      /* Dark blue brand primary */
+  --navy-accent: #1e3269;
+  --text-main: #1b2238;
+  --text-muted: #525b75;
+  --border-soft: #dcd3f2;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--bg-light);
+  color: var(--text-main);
+  line-height: 1.6;
+}
+
+.container {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* Navbar */
+.navbar {
+  background: var(--navy-dark);
+  color: #fff;
+  padding: 16px 0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.nav-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.brand-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+nav a {
+  color: #e4e8f7;
+  text-decoration: none;
+  margin-left: 20px;
+  font-size: 0.95rem;
+}
+
+nav a:hover {
+  color: #ffffff;
+}
+
+.btn-small {
+  background: #ffffff;
+  color: var(--navy-dark) !important;
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+/* Hero */
+.hero {
+  padding: 72px 0 60px;
+  text-align: center;
+}
+
+.badge {
+  display: inline-block;
+  background: #e2d8f8;
+  color: var(--navy-dark);
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 6px 14px;
+  border-radius: 20px;
+  margin-bottom: 16px;
+}
+
+.hero h1 {
+  font-size: 2.4rem;
+  color: var(--navy-dark);
+  max-width: 760px;
+  margin: 0 auto 16px;
+  line-height: 1.2;
+}
+
+.subtitle {
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  max-width: 660px;
+  margin: 0 auto 28px;
+}
+
+.hero-actions {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.btn-primary {
+  background: var(--navy-dark);
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+  transition: background 0.2s;
+}
+
+.btn-primary:hover {
+  background: var(--navy-accent);
+}
+
+.btn-secondary {
+  background: #fff;
+  color: var(--navy-dark);
+  border: 1.5px solid var(--navy-dark);
+  padding: 12px 24px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+/* Sections & Grids */
+.section {
+  padding: 60px 0;
+}
+
+.alt-bg {
+  background: #ebe3fa;
+}
+
+h2 {
+  text-align: center;
+  color: var(--navy-dark);
+  font-size: 1.8rem;
+  margin-bottom: 36px;
+}
+
+.grid-4 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 22px;
+}
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 4px 14px rgba(16, 29, 66, 0.05);
+}
+
+.card h3 {
+  color: var(--navy-dark);
+  margin-bottom: 10px;
+  font-size: 1.15rem;
+}
+
+.tag {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--navy-accent);
+  margin-bottom: 8px;
+}
+
+.schedule {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-soft);
+  font-size: 0.92rem;
+  color: var(--navy-dark);
+}
+
+.about-box {
+  background: var(--bg-card);
+  border-radius: 14px;
+  padding: 36px;
+  border: 1px solid var(--border-soft);
+}
+
+.about-box h2 {
+  text-align: left;
+  margin-bottom: 16px;
+}
+
+.about-box p + p {
+  margin-top: 12px;
+}
+
+/* Footer */
+.footer {
+  background: var(--navy-dark);
+  color: #fff;
+  text-align: center;
+  padding: 56px 0 32px;
+}
+
+.footer h2 {
+  color: #fff;
+  margin-bottom: 12px;
+}
+
+.footer p {
+  color: #cfd6ec;
+  margin-bottom: 24px;
+}
+
+.footer .btn-primary {
+  background: #ffffff;
+  color: var(--navy-dark);
+}
+
+.copyright {
+  margin-top: 40px !important;
+  font-size: 0.85rem;
+  color: #8f9bc2 !important;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-logo {
+  height: 36px;
+  width: auto;
+  border-radius: 6px;
+}
+
+

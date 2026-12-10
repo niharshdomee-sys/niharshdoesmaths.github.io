@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Student Portal | Niharsh Does Maths</title>
+  <title>Student Portal | NiharshDoesMaths Academy</title>
   <link rel="stylesheet" href="style.css" />
   <style>
     .portal-box { max-width: 960px; margin: 40px auto; padding: 0 20px; }
@@ -27,6 +27,20 @@
     .video-wrap iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
     .hidden { display: none; }
     .status-msg { margin-top: 12px; font-size: 0.92rem; font-weight: 600; min-height: 20px; }
+    .card-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .btn-edit {
+      background: #e2d8f8; color: var(--navy-dark); border: none;
+      padding: 8px 12px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.85rem;
+    }
+    .btn-delete {
+      background: #b91c1c; color: #fff; border: none;
+      padding: 8px 12px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.85rem;
+    }
+    .student-badge {
+      display: inline-block; background: #e2d8f8; color: var(--navy-dark);
+      padding: 6px 14px; border-radius: 20px; font-weight: 600; font-size: 0.9rem;
+      margin-bottom: 20px;
+    }
   </style>
 </head>
 <body>
@@ -35,7 +49,7 @@
     <div class="container nav-content">
       <div class="brand">
         <img src="logo.png" alt="Niharsh Does Maths Logo" class="brand-logo" />
-        <span class="brand-title">Niharsh Does Maths</span>
+        <span class="brand-title">NiharshDoesMaths Academy</span>
       </div>
       <nav>
         <a href="index.html">Home</a>
@@ -99,8 +113,10 @@
     </div>
 
     <!-- STUDENT LESSON LIBRARY -->
-    <h2 style="text-align:left; margin-bottom:16px;">Chapter Videos & Worksheets</h2>
-    <div class="filter-bar" id="filter-bar">
+    <h2 style="text-align:left; margin-bottom:12px;">Chapter Videos & Worksheets</h2>
+    <div id="student-level-badge" class="student-badge hidden"></div>
+
+    <div class="filter-bar hidden" id="filter-bar">
       <button type="button" class="filter-btn active" data-level="All">All Levels</button>
       <button type="button" class="filter-btn" data-level="Form 3 (Grade 9 NCE)">Form 3</button>
       <button type="button" class="filter-btn" data-level="Form 4 Maths">Form 4 Maths</button>
@@ -123,6 +139,8 @@
 
     const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     let allLessons = [];
+    let isAdmin = false;
+    let currentFilter = "All";
 
     function toEmbedUrl(url) {
       if (!url) return "";
@@ -132,15 +150,47 @@
 
     async function checkSession() {
       const { data: { session } } = await sb.auth.getSession();
+      const adminPanel = document.getElementById("admin-panel");
+      const filterBar = document.getElementById("filter-bar");
+      const studentBadge = document.getElementById("student-level-badge");
+
       if (session) {
         document.getElementById("login-section").classList.add("hidden");
         document.getElementById("portal-section").classList.remove("hidden");
         document.getElementById("logout-btn").classList.remove("hidden");
-        if (session.user.email === ADMIN_EMAIL) {
-          document.getElementById("admin-panel").classList.remove("hidden");
+
+        isAdmin = session.user.email === ADMIN_EMAIL;
+
+        if (isAdmin) {
+          adminPanel.classList.remove("hidden");
+          filterBar.classList.remove("hidden");
+          studentBadge.classList.add("hidden");
+        } else {
+          adminPanel.classList.add("hidden");
+          filterBar.classList.add("hidden");
+
+          // Fetch enrolled level(s) from profiles table
+          const { data: profile } = await sb
+            .from("profiles")
+            .select("level")
+            .eq("id", session.user.id)
+            .single();
+
+          if (profile?.level) {
+            studentBadge.textContent = `Enrolled Class: ${profile.level}`;
+            studentBadge.classList.remove("hidden");
+          } else {
+            studentBadge.classList.add("hidden");
+          }
         }
+
+        currentFilter = "All";
         loadLessons();
       } else {
+        isAdmin = false;
+        adminPanel.classList.add("hidden");
+        filterBar.classList.add("hidden");
+        studentBadge.classList.add("hidden");
         document.getElementById("login-section").classList.remove("hidden");
         document.getElementById("portal-section").classList.add("hidden");
         document.getElementById("logout-btn").classList.add("hidden");
@@ -224,19 +274,52 @@
       }
     });
 
+    window.editVideoLink = async function(id) {
+      const lesson = allLessons.find(l => l.id === id);
+      const newUrl = prompt("Paste new YouTube link (or leave empty to remove video):", lesson?.youtube_url || "");
+      if (newUrl === null) return;
+      const { error } = await sb.from("lessons").update({ youtube_url: newUrl.trim() }).eq("id", id);
+      if (error) {
+        alert("Update failed: " + error.message);
+      } else {
+        loadLessons();
+      }
+    };
+
+    window.deleteLesson = async function(id) {
+      if (!confirm("Delete this lesson and its uploaded link permanently?")) return;
+      const lesson = allLessons.find(l => l.id === id);
+      if (lesson?.pdf_url) {
+        const fileName = decodeURIComponent(lesson.pdf_url.split("/Worksheet/")[1] || "");
+        if (fileName) {
+          await sb.storage.from("Worksheet").remove([fileName]);
+        }
+      }
+      const { error } = await sb.from("lessons").delete().eq("id", id);
+      if (error) {
+        alert("Delete failed: " + error.message);
+      } else {
+        loadLessons();
+      }
+    };
+
     async function loadLessons() {
       const { data, error } = await sb.from("lessons").select("*").order("created_at", { ascending: false });
       if (!error) {
         allLessons = data;
-        renderLessons("All");
+        renderLessons(currentFilter);
       }
     }
 
     function renderLessons(filterLevel) {
+      currentFilter = filterLevel;
       const grid = document.getElementById("lessons-grid");
-      const filtered = filterLevel === "All" ? allLessons : allLessons.filter(l => l.level === filterLevel);
+      const filtered = (!isAdmin || filterLevel === "All")
+        ? allLessons
+        : allLessons.filter(l => l.level === filterLevel);
+
       if (filtered.length === 0) {
-        grid.innerHTML = "<p>No lessons uploaded for this level yet.</p>";
+        grid.innerHTML = "<p>No lessons uploaded for your class yet.</p>";
         return;
       }
       grid.innerHTML = filtered.map(l => {
@@ -246,7 +329,13 @@
             <span class="tag">${l.level}</span>
             <h3>${l.title}</h3>
             ${embed ? `<div class="video-wrap"><iframe src="${embed}" allowfullscreen></iframe></div>` : ""}
-            ${l.pdf_url ? `<a href="${l.pdf_url}" target="_blank" class="btn-primary" style="display:inline-block; margin-top:10px;">Download PDF Notes</a>` : ""}
+            <div class="card-actions">
+              ${l.pdf_url ? `<a href="${l.pdf_url}" target="_blank" class="btn-primary">Download PDF Notes</a>` : ""}
+              ${isAdmin ? `
+                <button type="button" class="btn-edit" onclick="editVideoLink(${l.id})">Edit / Remove Link</button>
+                <button type="button" class="btn-delete" onclick="deleteLesson(${l.id})">Delete</button>
+              ` : ""}
+            </div>
           </div>
         `;
       }).join("");

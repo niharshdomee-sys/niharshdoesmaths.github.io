@@ -46,6 +46,15 @@
       font-size: 0.88rem; font-weight: 600; cursor: pointer; padding: 0; margin-top: 12px;
       display: inline-block;
     }
+    .auth-btn-row { display: flex; gap: 10px; }
+    .btn-outline {
+      background: #fff; color: var(--navy-dark); border: 1.5px solid var(--navy-dark);
+      padding: 12px 18px; border-radius: 8px; font-weight: 600; cursor: pointer;
+    }
+    .pending-card {
+      max-width: 520px; margin: 40px auto; text-align: center;
+      border: 2px solid var(--navy-dark);
+    }
   </style>
 </head>
 <body>
@@ -63,10 +72,10 @@
     </div>
   </header>
 
-  <!-- LOGIN SCREEN -->
+  <!-- LOGIN / REGISTER SCREEN -->
   <div id="login-section" class="portal-box">
     <div class="card login-card">
-      <h2 style="text-align:left; margin-bottom:16px;">Student & Tutor Login</h2>
+      <h2 style="text-align:left; margin-bottom:16px;">Student & Tutor Portal</h2>
       <div class="form-group">
         <label>Email</label>
         <input type="email" id="email" placeholder="student@example.com" />
@@ -75,7 +84,10 @@
         <label>Password</label>
         <input type="password" id="password" placeholder="••••••••" />
       </div>
-      <button type="button" id="login-btn" class="btn-primary" style="width:100%; border:none; cursor:pointer;">Sign In</button>
+      <div class="auth-btn-row">
+        <button type="button" id="login-btn" class="btn-primary" style="flex:1; border:none; cursor:pointer;">Sign In</button>
+        <button type="button" id="signup-btn" class="btn-outline" style="flex:1;">Register</button>
+      </div>
       <div style="text-align:right;">
         <button type="button" id="forgot-btn" class="reset-link-btn">First-time login or forgot password?</button>
       </div>
@@ -103,6 +115,18 @@
 
   <!-- AUTHENTICATED PORTAL -->
   <div id="portal-section" class="portal-box hidden">
+
+    <!-- UNASSIGNED / ANONYMOUS REGISTRATION NOTICE -->
+    <div id="pending-access-box" class="card pending-card hidden">
+      <span class="tag">Access Pending</span>
+      <h2 style="margin-top:10px; margin-bottom:12px;">Contact Mr Niharsh for your access</h2>
+      <p style="margin-bottom:20px; color:#374151;">
+        Your account has been registered, but no class level has been assigned yet.
+        Please message <strong>Mr Niharsh</strong> with your registered email and class level to unlock your videos and worksheets.
+      </p>
+      <a href="https://wa.me/23057571921?text=Hello%20Mr%20Niharsh%2C%20I%20have%20registered%20on%20the%20Student%20Portal.%20Please%20activate%20my%20class%20access."
+         target="_blank" class="btn-primary">Message Mr Niharsh on WhatsApp</a>
+    </div>
 
     <!-- ADMIN UPLOAD PANEL -->
     <div id="admin-panel" class="card hidden" style="margin-bottom: 32px; border: 2px solid var(--navy-dark);">
@@ -141,25 +165,27 @@
       <p id="upload-status" class="status-msg"></p>
     </div>
 
-    <!-- STUDENT LESSON LIBRARY -->
-    <h2 style="text-align:left; margin-bottom:12px;">Chapter Videos & Worksheets</h2>
-    <div id="student-level-badge" class="student-badge hidden"></div>
+    <!-- LESSON LIBRARY WRAPPER -->
+    <div id="library-section" class="hidden">
+      <h2 style="text-align:left; margin-bottom:12px;">Chapter Videos & Worksheets</h2>
+      <div id="student-level-badge" class="student-badge hidden"></div>
 
-    <div class="filter-bar hidden" id="filter-bar">
-      <button type="button" class="filter-btn active" data-level="All">All Levels</button>
-      <button type="button" class="filter-btn" data-level="Form 3 (Grade 9 NCE)">Form 3</button>
-      <button type="button" class="filter-btn" data-level="Form 4 Maths">Form 4 Maths</button>
-      <button type="button" class="filter-btn" data-level="Form 4 Additional-Maths">Form 4 Additional-Maths</button>
-      <button type="button" class="filter-btn" data-level="Form 5 Maths">Form 5 Maths</button>
-      <button type="button" class="filter-btn" data-level="Form 5 Additional-Maths">Form 5 Additional-Maths</button>
-      <button type="button" class="filter-btn" data-level="Paper 1 AS-Level Maths">Paper 1 AS-Level Maths</button>
-      <button type="button" class="filter-btn" data-level="Paper 5 AS-Level Maths">Paper 5 AS-Level Maths</button>
-      <button type="button" class="filter-btn" data-level="Paper 3 A-Level Maths">Paper 3 A-Level Maths</button>
-      <button type="button" class="filter-btn" data-level="Paper 4 A-Level Maths">Paper 4 A-Level Maths</button>
-      <button type="button" class="filter-btn" data-level="Paper 6 A-Level Maths">Paper 6 A-Level Maths</button>
+      <div class="filter-bar hidden" id="filter-bar">
+        <button type="button" class="filter-btn active" data-level="All">All Levels</button>
+        <button type="button" class="filter-btn" data-level="Form 3 (Grade 9 NCE)">Form 3</button>
+        <button type="button" class="filter-btn" data-level="Form 4 Maths">Form 4 Maths</button>
+        <button type="button" class="filter-btn" data-level="Form 4 Additional-Maths">Form 4 Additional-Maths</button>
+        <button type="button" class="filter-btn" data-level="Form 5 Maths">Form 5 Maths</button>
+        <button type="button" class="filter-btn" data-level="Form 5 Additional-Maths">Form 5 Additional-Maths</button>
+        <button type="button" class="filter-btn" data-level="Paper 1 AS-Level Maths">Paper 1 AS-Level Maths</button>
+        <button type="button" class="filter-btn" data-level="Paper 5 AS-Level Maths">Paper 5 AS-Level Maths</button>
+        <button type="button" class="filter-btn" data-level="Paper 3 A-Level Maths">Paper 3 A-Level Maths</button>
+        <button type="button" class="filter-btn" data-level="Paper 4 A-Level Maths">Paper 4 A-Level Maths</button>
+        <button type="button" class="filter-btn" data-level="Paper 6 A-Level Maths">Paper 6 A-Level Maths</button>
+      </div>
+
+      <div id="lessons-grid" class="grid-3"></div>
     </div>
-
-    <div id="lessons-grid" class="grid-3"></div>
   </div>
 
   <script type="module">
@@ -188,7 +214,6 @@
       document.getElementById("recovery-section").classList.remove("hidden");
     }
 
-    // Listen for Supabase password reset email redirect
     sb.auth.onAuthStateChange((event) => {
       if (event === "PASSWORD_RECOVERY") {
         isRecoveryMode = true;
@@ -206,6 +231,8 @@
       const adminPanel = document.getElementById("admin-panel");
       const filterBar = document.getElementById("filter-bar");
       const studentBadge = document.getElementById("student-level-badge");
+      const pendingBox = document.getElementById("pending-access-box");
+      const librarySection = document.getElementById("library-section");
 
       document.getElementById("recovery-section").classList.add("hidden");
 
@@ -217,35 +244,47 @@
         isAdmin = session.user.email === ADMIN_EMAIL;
 
         if (isAdmin) {
+          pendingBox.classList.add("hidden");
+          librarySection.classList.remove("hidden");
           adminPanel.classList.remove("hidden");
           filterBar.classList.remove("hidden");
           studentBadge.classList.add("hidden");
+          currentFilter = "All";
+          loadLessons();
         } else {
           adminPanel.classList.add("hidden");
           filterBar.classList.add("hidden");
 
-          // Fetch enrolled level(s) from profiles table
+          // Check if student has an assigned level in profiles
           const { data: profile } = await sb
             .from("profiles")
             .select("level")
             .eq("id", session.user.id)
             .single();
 
-          if (profile?.level) {
-            studentBadge.textContent = `Enrolled Class: ${profile.level}`;
-            studentBadge.classList.remove("hidden");
+          const assignedLevel = profile?.level ? profile.level.trim() : "";
+
+          if (!assignedLevel) {
+            // Unassigned / anonymous registration: show contact message and zero content
+            librarySection.classList.add("hidden");
+            pendingBox.classList.remove("hidden");
+            allLessons = [];
           } else {
-            studentBadge.classList.add("hidden");
+            pendingBox.classList.add("hidden");
+            librarySection.classList.remove("hidden");
+            studentBadge.textContent = `Enrolled Class: ${assignedLevel}`;
+            studentBadge.classList.remove("hidden");
+            currentFilter = "All";
+            loadLessons();
           }
         }
-
-        currentFilter = "All";
-        loadLessons();
       } else {
         isAdmin = false;
         adminPanel.classList.add("hidden");
         filterBar.classList.add("hidden");
         studentBadge.classList.add("hidden");
+        pendingBox.classList.add("hidden");
+        librarySection.classList.add("hidden");
         document.getElementById("login-section").classList.remove("hidden");
         document.getElementById("portal-section").classList.add("hidden");
         document.getElementById("logout-btn").classList.add("hidden");
@@ -281,7 +320,40 @@
       }
     }
 
-    // Send password setup / reset email
+    // Allow self-registration with ZERO content until Mr Niharsh assigns a level
+    document.getElementById("signup-btn").addEventListener("click", async () => {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const errEl = document.getElementById("login-error");
+
+      if (!email || password.length < 6) {
+        errEl.style.color = "#b91c1c";
+        errEl.textContent = "Enter your email and a password (at least 6 characters) to register.";
+        return;
+      }
+
+      errEl.style.color = "#101d42";
+      errEl.textContent = "Creating account...";
+
+      const redirectUrl = window.location.origin + window.location.pathname;
+      const { data, error } = await sb.auth.signUp({
+        email,
+        password,
+        options: { emailRedirectTo: redirectUrl }
+      });
+
+      if (error) {
+        errEl.style.color = "#b91c1c";
+        errEl.textContent = error.message;
+      } else if (data.session) {
+        errEl.textContent = "";
+        checkSession();
+      } else {
+        errEl.style.color = "#15803d";
+        errEl.textContent = "Registered! Check your email to confirm, then sign in and contact Mr Niharsh for your access.";
+      }
+    });
+
     document.getElementById("forgot-btn").addEventListener("click", async () => {
       const email = document.getElementById("email").value.trim();
       const errEl = document.getElementById("login-error");
@@ -309,7 +381,6 @@
       }
     });
 
-    // Save new password after clicking email link
     document.getElementById("save-password-btn").addEventListener("click", async () => {
       const newPassword = document.getElementById("new-password").value;
       const confirmPassword = document.getElementById("confirm-password").value;
@@ -335,7 +406,7 @@
         statusEl.textContent = error.message;
       } else {
         statusEl.style.color = "#15803d";
-        statusEl.textContent = "Password saved! Loading your classes...";
+        statusEl.textContent = "Password saved! Loading your portal...";
         isRecoveryMode = false;
         window.history.replaceState({}, document.title, window.location.pathname);
         setTimeout(() => checkSession(), 800);

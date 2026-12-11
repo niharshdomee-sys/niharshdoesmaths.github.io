@@ -41,6 +41,11 @@
       padding: 6px 14px; border-radius: 20px; font-weight: 600; font-size: 0.9rem;
       margin-bottom: 20px;
     }
+    .reset-link-btn {
+      background: none; border: none; color: var(--navy-dark); text-decoration: underline;
+      font-size: 0.88rem; font-weight: 600; cursor: pointer; padding: 0; margin-top: 12px;
+      display: inline-block;
+    }
   </style>
 </head>
 <body>
@@ -71,7 +76,28 @@
         <input type="password" id="password" placeholder="••••••••" />
       </div>
       <button type="button" id="login-btn" class="btn-primary" style="width:100%; border:none; cursor:pointer;">Sign In</button>
+      <div style="text-align:right;">
+        <button type="button" id="forgot-btn" class="reset-link-btn">First-time login or forgot password?</button>
+      </div>
       <p id="login-error" class="status-msg" style="color:#b91c1c;"></p>
+    </div>
+  </div>
+
+  <!-- PASSWORD RECOVERY / FIRST-TIME SETUP SCREEN -->
+  <div id="recovery-section" class="portal-box hidden">
+    <div class="card login-card">
+      <h2 style="text-align:left; margin-bottom:8px;">Set Your Portal Password</h2>
+      <p style="font-size:0.9rem; color:#4b5563; margin-bottom:16px;">Choose a new password (minimum 6 characters) for your NiharshDoesMaths Academy account.</p>
+      <div class="form-group">
+        <label>New Password</label>
+        <input type="password" id="new-password" placeholder="Enter new password" />
+      </div>
+      <div class="form-group">
+        <label>Confirm New Password</label>
+        <input type="password" id="confirm-password" placeholder="Re-enter new password" />
+      </div>
+      <button type="button" id="save-password-btn" class="btn-primary" style="width:100%; border:none; cursor:pointer;">Save Password & Enter Portal</button>
+      <p id="recovery-status" class="status-msg"></p>
     </div>
   </div>
 
@@ -96,7 +122,6 @@
             <option value="Paper 3 A-Level Maths">Paper 3 A-Level Maths</option>
             <option value="Paper 4 A-Level Maths">Paper 4 A-Level Maths</option>
             <option value="Paper 6 A-Level Maths">Paper 6 A-Level Maths</option>
-            
           </select>
         </div>
         <div class="form-group">
@@ -121,6 +146,7 @@
     <div id="student-level-badge" class="student-badge hidden"></div>
 
     <div class="filter-bar hidden" id="filter-bar">
+      <button type="button" class="filter-btn active" data-level="All">All Levels</button>
       <button type="button" class="filter-btn" data-level="Form 3 (Grade 9 NCE)">Form 3</button>
       <button type="button" class="filter-btn" data-level="Form 4 Maths">Form 4 Maths</button>
       <button type="button" class="filter-btn" data-level="Form 4 Additional-Maths">Form 4 Additional-Maths</button>
@@ -147,6 +173,7 @@
     let allLessons = [];
     let isAdmin = false;
     let currentFilter = "All";
+    let isRecoveryMode = window.location.hash.includes("type=recovery");
 
     function toEmbedUrl(url) {
       if (!url) return "";
@@ -154,11 +181,33 @@
       return match ? `https://www.youtube.com/embed/${match[1]}` : "";
     }
 
+    function showRecoveryScreen() {
+      document.getElementById("login-section").classList.add("hidden");
+      document.getElementById("portal-section").classList.add("hidden");
+      document.getElementById("logout-btn").classList.add("hidden");
+      document.getElementById("recovery-section").classList.remove("hidden");
+    }
+
+    // Listen for Supabase password reset email redirect
+    sb.auth.onAuthStateChange((event) => {
+      if (event === "PASSWORD_RECOVERY") {
+        isRecoveryMode = true;
+        showRecoveryScreen();
+      }
+    });
+
     async function checkSession() {
+      if (isRecoveryMode) {
+        showRecoveryScreen();
+        return;
+      }
+
       const { data: { session } } = await sb.auth.getSession();
       const adminPanel = document.getElementById("admin-panel");
       const filterBar = document.getElementById("filter-bar");
       const studentBadge = document.getElementById("student-level-badge");
+
+      document.getElementById("recovery-section").classList.add("hidden");
 
       if (session) {
         document.getElementById("login-section").classList.add("hidden");
@@ -231,6 +280,67 @@
         errEl.textContent = "Error: " + err.message;
       }
     }
+
+    // Send password setup / reset email
+    document.getElementById("forgot-btn").addEventListener("click", async () => {
+      const email = document.getElementById("email").value.trim();
+      const errEl = document.getElementById("login-error");
+
+      if (!email) {
+        errEl.style.color = "#b91c1c";
+        errEl.textContent = "Type your enrolled email above first, then click the link.";
+        return;
+      }
+
+      errEl.style.color = "#101d42";
+      errEl.textContent = "Sending password link...";
+
+      const redirectUrl = window.location.origin + window.location.pathname;
+      const { error } = await sb.auth.resetPasswordForEmail(email, {
+        redirectTo: redirectUrl
+      });
+
+      if (error) {
+        errEl.style.color = "#b91c1c";
+        errEl.textContent = error.message;
+      } else {
+        errEl.style.color = "#15803d";
+        errEl.textContent = "Check your inbox! Click the link sent to your email to set your password.";
+      }
+    });
+
+    // Save new password after clicking email link
+    document.getElementById("save-password-btn").addEventListener("click", async () => {
+      const newPassword = document.getElementById("new-password").value;
+      const confirmPassword = document.getElementById("confirm-password").value;
+      const statusEl = document.getElementById("recovery-status");
+
+      if (newPassword.length < 6) {
+        statusEl.style.color = "#b91c1c";
+        statusEl.textContent = "Password must be at least 6 characters.";
+        return;
+      }
+      if (newPassword !== confirmPassword) {
+        statusEl.style.color = "#b91c1c";
+        statusEl.textContent = "Passwords do not match.";
+        return;
+      }
+
+      statusEl.style.color = "#101d42";
+      statusEl.textContent = "Saving password...";
+
+      const { error } = await sb.auth.updateUser({ password: newPassword });
+      if (error) {
+        statusEl.style.color = "#b91c1c";
+        statusEl.textContent = error.message;
+      } else {
+        statusEl.style.color = "#15803d";
+        statusEl.textContent = "Password saved! Loading your classes...";
+        isRecoveryMode = false;
+        window.history.replaceState({}, document.title, window.location.pathname);
+        setTimeout(() => checkSession(), 800);
+      }
+    });
 
     document.getElementById("login-btn").addEventListener("click", handleLogin);
     document.getElementById("password").addEventListener("keydown", (e) => {

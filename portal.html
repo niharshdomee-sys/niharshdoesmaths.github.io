@@ -25,7 +25,7 @@
       border-radius: 8px; margin: 12px 0;
     }
     .video-wrap iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
-    .hidden { display: none; }
+    .hidden { display: none !important; }
     .status-msg { margin-top: 12px; font-size: 0.92rem; font-weight: 600; min-height: 20px; }
     .card-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
     .btn-edit {
@@ -55,6 +55,7 @@
       max-width: 520px; margin: 40px auto; text-align: center;
       border: 2px solid var(--navy-dark);
     }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
   </style>
 </head>
 <body>
@@ -77,12 +78,12 @@
     <div class="card login-card">
       <h2 style="text-align:left; margin-bottom:16px;">Student & Tutor Portal</h2>
       <div class="form-group">
-        <label>Email(Works only for my tuition students)</label>
-        <input type="email" id="email" placeholder="student@example.com" />
+        <label for="email">Email (Works only for enrolled tuition students)</label>
+        <input type="email" id="email" placeholder="student@example.com" autocomplete="email" />
       </div>
       <div class="form-group">
-        <label>Password</label>
-        <input type="password" id="password" placeholder="••••••••" />
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="••••••••" autocomplete="current-password" />
       </div>
       <div class="auth-btn-row">
         <button type="button" id="login-btn" class="btn-primary" style="flex:1; border:none; cursor:pointer;">Sign In</button>
@@ -99,16 +100,20 @@
   <div id="recovery-section" class="portal-box hidden">
     <div class="card login-card">
       <h2 style="text-align:left; margin-bottom:8px;">Set Your Portal Password</h2>
-      <p style="font-size:0.9rem; color:#4b5563; margin-bottom:16px;">Choose a new password (minimum 6 characters) for your NiharshDoesMaths Academy account.</p>
+      <p style="font-size:0.9rem; color:#4b5563; margin-bottom:16px;">
+        Choose a new password (minimum 6 characters) for your NiharshDoesMaths Academy account.
+      </p>
       <div class="form-group">
-        <label>New Password</label>
-        <input type="password" id="new-password" placeholder="Enter new password" />
+        <label for="new-password">New Password</label>
+        <input type="password" id="new-password" placeholder="Enter new password" autocomplete="new-password" />
       </div>
       <div class="form-group">
-        <label>Confirm New Password</label>
-        <input type="password" id="confirm-password" placeholder="Re-enter new password" />
+        <label for="confirm-password">Confirm New Password</label>
+        <input type="password" id="confirm-password" placeholder="Re-enter new password" autocomplete="new-password" />
       </div>
-      <button type="button" id="save-password-btn" class="btn-primary" style="width:100%; border:none; cursor:pointer;">Save Password & Enter Portal</button>
+      <button type="button" id="save-password-btn" class="btn-primary" style="width:100%; border:none; cursor:pointer;">
+        Save Password & Enter Portal
+      </button>
       <p id="recovery-status" class="status-msg"></p>
     </div>
   </div>
@@ -121,11 +126,14 @@
       <span class="tag">Access Pending</span>
       <h2 style="margin-top:10px; margin-bottom:12px;">Contact Mr Niharsh for your access</h2>
       <p style="margin-bottom:20px; color:#374151;">
-        Your account has been registered, but no class level has been assigned yet.
+        Your account (<strong id="pending-user-email"></strong>) has been registered, but no class level has been assigned yet.
         Please message <strong>Mr Niharsh</strong> with your registered email and class level to unlock your videos and worksheets.
       </p>
-      <a href="https://wa.me/23057571921?text=Hello%20Mr%20Niharsh%2C%20I%20have%20registered%20on%20the%20Student%20Portal.%20Please%20activate%20my%20class%20access."
-         target="_blank" class="btn-primary">Message Mr Niharsh on WhatsApp</a>
+      <a id="whatsapp-access-link"
+         href="https://wa.me/23057571921?text=Hello%20Mr%20Niharsh%2C%20I%20have%20registered%20on%20the%20Student%20Portal.%20Please%20activate%20my%20class%20access."
+         target="_blank" rel="noopener noreferrer" class="btn-primary">
+        Message Mr Niharsh on WhatsApp
+      </a>
     </div>
 
     <!-- ADMIN UPLOAD PANEL -->
@@ -134,7 +142,7 @@
       <h3>Upload New Chapter Video & LaTeX PDF</h3>
       <div class="grid-3" style="margin-top:14px;">
         <div class="form-group">
-          <label>Class Level</label>
+          <label for="lesson-level">Class Level</label>
           <select id="lesson-level">
             <option value="Form 3 (Grade 9 NCE)">Form 3 (Grade 9 NCE)</option>
             <option value="Form 4 Maths">Form 4 Maths</option>
@@ -149,16 +157,16 @@
           </select>
         </div>
         <div class="form-group">
-          <label>Chapter / Worksheet Title</label>
+          <label for="lesson-title">Chapter / Worksheet Title</label>
           <input type="text" id="lesson-title" placeholder="e.g., Differentiation Past Paper Drill" />
         </div>
         <div class="form-group">
-          <label>Unlisted YouTube Link</label>
+          <label for="lesson-youtube">Unlisted YouTube Link</label>
           <input type="url" id="lesson-youtube" placeholder="https://youtu.be/..." />
         </div>
       </div>
       <div class="form-group">
-        <label>Compiled LaTeX PDF File</label>
+        <label for="lesson-pdf">Compiled LaTeX PDF File</label>
         <input type="file" id="lesson-pdf" accept="application/pdf" />
       </div>
       <button type="button" id="upload-btn" class="btn-primary" style="border:none; cursor:pointer;">Publish to Student Portal</button>
@@ -201,9 +209,18 @@
     let currentFilter = "All";
     let isRecoveryMode = window.location.hash.includes("type=recovery");
 
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">")
+        .replace(/"/g, """)
+        .replace(/'/g, "'");
+    }
+
     function toEmbedUrl(url) {
       if (!url) return "";
-      const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/))([\w-]{11})/);
+      const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/);
       return match ? `https://www.youtube.com/embed/${match[1]}` : "";
     }
 
@@ -218,6 +235,8 @@
       if (event === "PASSWORD_RECOVERY") {
         isRecoveryMode = true;
         showRecoveryScreen();
+      } else if (event === "SIGNED_IN" || event === "SIGNED_OUT") {
+        if (!isRecoveryMode) checkSession();
       }
     });
 
@@ -241,7 +260,7 @@
         document.getElementById("portal-section").classList.remove("hidden");
         document.getElementById("logout-btn").classList.remove("hidden");
 
-        isAdmin = session.user.email === ADMIN_EMAIL;
+        isAdmin = (session.user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
 
         if (isAdmin) {
           pendingBox.classList.add("hidden");
@@ -250,24 +269,31 @@
           filterBar.classList.remove("hidden");
           studentBadge.classList.add("hidden");
           currentFilter = "All";
-          loadLessons();
+          document.querySelectorAll(".filter-btn").forEach(b => {
+            b.classList.toggle("active", b.dataset.level === "All");
+          });
+          await loadLessons();
         } else {
           adminPanel.classList.add("hidden");
           filterBar.classList.add("hidden");
 
-          // Check if student has an assigned level in profiles
           const { data: profile } = await sb
             .from("profiles")
             .select("level")
             .eq("id", session.user.id)
-            .single();
+            .maybeSingle();
 
           const assignedLevel = profile?.level ? profile.level.trim() : "";
 
           if (!assignedLevel) {
-            // Unassigned / anonymous registration: show contact message and zero content
             librarySection.classList.add("hidden");
             pendingBox.classList.remove("hidden");
+            const userEmail = session.user.email || "";
+            document.getElementById("pending-user-email").textContent = userEmail;
+            const waText = encodeURIComponent(
+              `Hello Mr Niharsh, I have registered on the Student Portal (${userEmail}). Please activate my class access.`
+            );
+            document.getElementById("whatsapp-access-link").href = `https://wa.me/23057571921?text=${waText}`;
             allLessons = [];
           } else {
             pendingBox.classList.add("hidden");
@@ -275,7 +301,7 @@
             studentBadge.textContent = `Enrolled Class: ${assignedLevel}`;
             studentBadge.classList.remove("hidden");
             currentFilter = "All";
-            loadLessons();
+            await loadLessons();
           }
         }
       } else {
@@ -295,6 +321,7 @@
       const email = document.getElementById("email").value.trim();
       const password = document.getElementById("password").value;
       const errEl = document.getElementById("login-error");
+      const loginBtn = document.getElementById("login-btn");
 
       if (!email || !password) {
         errEl.style.color = "#b91c1c";
@@ -302,6 +329,7 @@
         return;
       }
 
+      loginBtn.disabled = true;
       errEl.style.color = "#101d42";
       errEl.textContent = "Signing in...";
 
@@ -312,19 +340,21 @@
           errEl.textContent = error.message;
         } else {
           errEl.textContent = "";
-          checkSession();
+          await checkSession();
         }
       } catch (err) {
         errEl.style.color = "#b91c1c";
         errEl.textContent = "Error: " + err.message;
+      } finally {
+        loginBtn.disabled = false;
       }
     }
 
-    // Allow self-registration with ZERO content until Mr Niharsh assigns a level
     document.getElementById("signup-btn").addEventListener("click", async () => {
       const email = document.getElementById("email").value.trim();
       const password = document.getElementById("password").value;
       const errEl = document.getElementById("login-error");
+      const signupBtn = document.getElementById("signup-btn");
 
       if (!email || password.length < 6) {
         errEl.style.color = "#b91c1c";
@@ -332,31 +362,37 @@
         return;
       }
 
+      signupBtn.disabled = true;
       errEl.style.color = "#101d42";
       errEl.textContent = "Creating account...";
 
-      const redirectUrl = window.location.origin + window.location.pathname;
-      const { data, error } = await sb.auth.signUp({
-        email,
-        password,
-        options: { emailRedirectTo: redirectUrl }
-      });
+      try {
+        const redirectUrl = window.location.origin + window.location.pathname;
+        const { data, error } = await sb.auth.signUp({
+          email,
+          password,
+          options: { emailRedirectTo: redirectUrl }
+        });
 
-      if (error) {
-        errEl.style.color = "#b91c1c";
-        errEl.textContent = error.message;
-      } else if (data.session) {
-        errEl.textContent = "";
-        checkSession();
-      } else {
-        errEl.style.color = "#15803d";
-        errEl.textContent = "Registered! Check your email to confirm, then sign in and contact Mr Niharsh for your access.";
+        if (error) {
+          errEl.style.color = "#b91c1c";
+          errEl.textContent = error.message;
+        } else if (data.session) {
+          errEl.textContent = "";
+          await checkSession();
+        } else {
+          errEl.style.color = "#15803d";
+          errEl.textContent = "Registered! Check your email to confirm, then sign in and contact Mr Niharsh for your access.";
+        }
+      } finally {
+        signupBtn.disabled = false;
       }
     });
 
     document.getElementById("forgot-btn").addEventListener("click", async () => {
       const email = document.getElementById("email").value.trim();
       const errEl = document.getElementById("login-error");
+      const forgotBtn = document.getElementById("forgot-btn");
 
       if (!email) {
         errEl.style.color = "#b91c1c";
@@ -364,20 +400,25 @@
         return;
       }
 
+      forgotBtn.disabled = true;
       errEl.style.color = "#101d42";
       errEl.textContent = "Sending password link...";
 
-      const redirectUrl = window.location.origin + window.location.pathname;
-      const { error } = await sb.auth.resetPasswordForEmail(email, {
-        redirectTo: redirectUrl
-      });
+      try {
+        const redirectUrl = window.location.origin + window.location.pathname;
+        const { error } = await sb.auth.resetPasswordForEmail(email, {
+          redirectTo: redirectUrl
+        });
 
-      if (error) {
-        errEl.style.color = "#b91c1c";
-        errEl.textContent = error.message;
-      } else {
-        errEl.style.color = "#15803d";
-        errEl.textContent = "Check your inbox! Click the link sent to your email to set your password.";
+        if (error) {
+          errEl.style.color = "#b91c1c";
+          errEl.textContent = error.message;
+        } else {
+          errEl.style.color = "#15803d";
+          errEl.textContent = "Check your inbox! Click the link sent to your email to set your password.";
+        }
+      } finally {
+        forgotBtn.disabled = false;
       }
     });
 
@@ -385,6 +426,7 @@
       const newPassword = document.getElementById("new-password").value;
       const confirmPassword = document.getElementById("confirm-password").value;
       const statusEl = document.getElementById("recovery-status");
+      const saveBtn = document.getElementById("save-password-btn");
 
       if (newPassword.length < 6) {
         statusEl.style.color = "#b91c1c";
@@ -397,19 +439,24 @@
         return;
       }
 
+      saveBtn.disabled = true;
       statusEl.style.color = "#101d42";
       statusEl.textContent = "Saving password...";
 
-      const { error } = await sb.auth.updateUser({ password: newPassword });
-      if (error) {
-        statusEl.style.color = "#b91c1c";
-        statusEl.textContent = error.message;
-      } else {
-        statusEl.style.color = "#15803d";
-        statusEl.textContent = "Password saved! Loading your portal...";
-        isRecoveryMode = false;
-        window.history.replaceState({}, document.title, window.location.pathname);
-        setTimeout(() => checkSession(), 800);
+      try {
+        const { error } = await sb.auth.updateUser({ password: newPassword });
+        if (error) {
+          statusEl.style.color = "#b91c1c";
+          statusEl.textContent = error.message;
+        } else {
+          statusEl.style.color = "#15803d";
+          statusEl.textContent = "Password saved! Loading your portal...";
+          isRecoveryMode = false;
+          window.history.replaceState({}, document.title, window.location.pathname);
+          setTimeout(() => checkSession(), 600);
+        }
+      } finally {
+        saveBtn.disabled = false;
       }
     });
 
@@ -420,7 +467,7 @@
 
     document.getElementById("logout-btn").addEventListener("click", async () => {
       await sb.auth.signOut();
-      checkSession();
+      await checkSession();
     });
 
     document.getElementById("upload-btn").addEventListener("click", async () => {
@@ -429,35 +476,47 @@
       const youtube_url = document.getElementById("lesson-youtube").value.trim();
       const pdfFile = document.getElementById("lesson-pdf").files[0];
       const statusEl = document.getElementById("upload-status");
+      const uploadBtn = document.getElementById("upload-btn");
 
       if (!title) {
+        statusEl.style.color = "#b91c1c";
         statusEl.textContent = "Please enter a chapter title.";
         return;
       }
 
+      uploadBtn.disabled = true;
+      statusEl.style.color = "#101d42";
       statusEl.textContent = "Uploading...";
       let pdf_url = "";
 
-      if (pdfFile) {
-        const fileName = `${Date.now()}_${pdfFile.name.replace(/\s+/g, "_")}`;
-        const { error: uploadError } = await sb.storage.from("Worksheet").upload(fileName, pdfFile);
-        if (uploadError) {
-          statusEl.textContent = "PDF upload failed: " + uploadError.message;
-          return;
+      try {
+        if (pdfFile) {
+          const safeName = pdfFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+          const fileName = `${Date.now()}_${safeName}`;
+          const { error: uploadError } = await sb.storage.from("Worksheet").upload(fileName, pdfFile);
+          if (uploadError) {
+            statusEl.style.color = "#b91c1c";
+            statusEl.textContent = "PDF upload failed: " + uploadError.message;
+            return;
+          }
+          const { data } = sb.storage.from("Worksheet").getPublicUrl(fileName);
+          pdf_url = data.publicUrl;
         }
-        const { data } = sb.storage.from("Worksheet").getPublicUrl(fileName);
-        pdf_url = data.publicUrl;
-      }
 
-      const { error: dbError } = await sb.from("lessons").insert([{ title, level, youtube_url, pdf_url }]);
-      if (dbError) {
-        statusEl.textContent = "Database error: " + dbError.message;
-      } else {
-        statusEl.textContent = "Published successfully!";
-        document.getElementById("lesson-title").value = "";
-        document.getElementById("lesson-youtube").value = "";
-        document.getElementById("lesson-pdf").value = "";
-        loadLessons();
+        const { error: dbError } = await sb.from("lessons").insert([{ title, level, youtube_url, pdf_url }]);
+        if (dbError) {
+          statusEl.style.color = "#b91c1c";
+          statusEl.textContent = "Database error: " + dbError.message;
+        } else {
+          statusEl.style.color = "#15803d";
+          statusEl.textContent = "Published successfully!";
+          document.getElementById("lesson-title").value = "";
+          document.getElementById("lesson-youtube").value = "";
+          document.getElementById("lesson-pdf").value = "";
+          await loadLessons();
+        }
+      } finally {
+        uploadBtn.disabled = false;
       }
     });
 
@@ -469,15 +528,16 @@
       if (error) {
         alert("Update failed: " + error.message);
       } else {
-        loadLessons();
+        await loadLessons();
       }
     };
 
     window.deleteLesson = async function(id) {
-      if (!confirm("Delete this lesson and its uploaded link permanently?")) return;
+      if (!confirm("Delete this lesson and its uploaded PDF permanently?")) return;
       const lesson = allLessons.find(l => l.id === id);
       if (lesson?.pdf_url) {
-        const fileName = decodeURIComponent(lesson.pdf_url.split("/Worksheet/")[1] || "");
+        const rawPath = lesson.pdf_url.split("/Worksheet/")[1] || "";
+        const fileName = decodeURIComponent(rawPath.split("?")[0]);
         if (fileName) {
           await sb.storage.from("Worksheet").remove([fileName]);
         }
@@ -486,13 +546,13 @@
       if (error) {
         alert("Delete failed: " + error.message);
       } else {
-        loadLessons();
+        await loadLessons();
       }
     };
 
     async function loadLessons() {
       const { data, error } = await sb.from("lessons").select("*").order("created_at", { ascending: false });
-      if (!error) {
+      if (!error && data) {
         allLessons = data;
         renderLessons(currentFilter);
       }
@@ -506,21 +566,22 @@
         : allLessons.filter(l => l.level === filterLevel);
 
       if (filtered.length === 0) {
-        grid.innerHTML = "<p>No lessons uploaded for your class yet.</p>";
+        grid.innerHTML = "<p>No lessons uploaded for this class yet.</p>";
         return;
       }
+
       grid.innerHTML = filtered.map(l => {
         const embed = toEmbedUrl(l.youtube_url);
         return `
           <div class="card">
-            <span class="tag">${l.level}</span>
-            <h3>${l.title}</h3>
+            <span class="tag">${escapeHtml(l.level)}</span>
+            <h3>${escapeHtml(l.title)}</h3>
             ${embed ? `<div class="video-wrap"><iframe src="${embed}" allowfullscreen></iframe></div>` : ""}
             <div class="card-actions">
-              ${l.pdf_url ? `<a href="${l.pdf_url}" target="_blank" class="btn-primary">Download PDF Notes</a>` : ""}
+              ${l.pdf_url ? `<a href="${escapeHtml(l.pdf_url)}" target="_blank" rel="noopener noreferrer" class="btn-primary">Download PDF Notes</a>` : ""}
               ${isAdmin ? `
-                <button type="button" class="btn-edit" onclick="editVideoLink(${l.id})">Edit / Remove Link</button>
-                <button type="button" class="btn-delete" onclick="deleteLesson(${l.id})">Delete</button>
+                <button type="button" class="btn-edit" onclick="editVideoLink(${Number(l.id)})">Edit / Remove Link</button>
+                <button type="button" class="btn-delete" onclick="deleteLesson(${Number(l.id)})">Delete</button>
               ` : ""}
             </div>
           </div>

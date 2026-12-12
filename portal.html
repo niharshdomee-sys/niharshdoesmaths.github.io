@@ -26,21 +26,109 @@
       padding: 8px 14px; border-radius: 20px; cursor: pointer; font-weight: 600;
     }
     .filter-btn.active { background: var(--navy-dark); color: #fff; }
+
+    /* Locked Player Container */
+    .locked-player-box {
+      margin: 12px 0;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #0b132b;
+      border: 1px solid var(--border-soft);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .locked-player-box:fullscreen,
+    .locked-player-box:-webkit-full-screen,
+    .locked-player-box.pseudo-fullscreen {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      margin: 0 !important;
+      z-index: 99999 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: space-between !important;
+      background: #000 !important;
+      border-radius: 0 !important;
+      border: none !important;
+    }
     .video-wrap {
-      position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden;
-      border-radius: 8px; margin: 12px 0; user-select: none; -webkit-user-select: none;
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      overflow: hidden;
+      background: #000;
     }
-    .video-wrap iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
-    /* Layer 1: Block clicks on YouTube title bar (top) and "Watch on YouTube" logo (bottom-right) */
-    .yt-shield-top {
-      position: absolute; top: 0; left: 0; width: 100%; height: 60px;
-      z-index: 5; background: transparent;
+    .locked-player-box:fullscreen .video-wrap,
+    .locked-player-box:-webkit-full-screen .video-wrap,
+    .locked-player-box.pseudo-fullscreen .video-wrap {
+      position: relative !important;
+      padding-bottom: 0 !important;
+      flex: 1 !important;
+      height: auto !important;
+      width: 100% !important;
     }
-    .yt-shield-logo {
-      position: absolute; bottom: 0; right: 42px; width: 115px; height: 44px;
-      z-index: 5; background: transparent;
+    .video-wrap iframe {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      border: 0;
+      z-index: 1;
+      pointer-events: none !important;
     }
-    .protected-card { user-select: none; -webkit-user-select: none; }
+    /* Full-frame click shield: always sits above iframe even in fullscreen */
+    .full-glass-shield {
+      position: absolute !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      z-index: 20 !important;
+      background: rgba(0, 0, 0, 0);
+      pointer-events: auto !important;
+      cursor: pointer;
+    }
+    /* Custom Control Bar */
+    .custom-controls {
+      position: relative;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      background: #101d42;
+      color: #fff;
+      font-size: 0.82rem;
+    }
+    .ctrl-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .ctrl-btn:hover { background: rgba(255, 255, 255, 0.26); }
+    .seek-slider {
+      flex: 1;
+      accent-color: #c4b5fd;
+      cursor: pointer;
+      min-width: 60px;
+    }
+    .time-display {
+      font-variant-numeric: tabular-nums;
+      font-size: 0.78rem;
+      opacity: 0.9;
+      white-space: nowrap;
+    }
+
+    .protected-card {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
     .hidden { display: none; }
     .status-msg { margin-top: 12px; font-size: 0.92rem; font-weight: 600; min-height: 20px; }
     .card-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
@@ -225,19 +313,175 @@
     let isAdmin = false;
     let currentFilter = "All";
     let isRecoveryMode = window.location.hash.includes("type=recovery");
+    let ytPlayers = {};
+    let progressTimer = null;
 
-    // Layer 1: Disable right-click menu on lesson cards for students
-    document.getElementById("lessons-grid").addEventListener("contextmenu", (e) => {
-      if (!isAdmin) e.preventDefault();
-    });
+    // Load YouTube IFrame API for custom in-site controls
+    const ytScript = document.createElement("script");
+    ytScript.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(ytScript);
 
-    function toProtectedEmbedUrl(url) {
+    // Block right-click ("Open in new tab" / "Inspect" / "Copy link") across the entire page for students
+    document.addEventListener("contextmenu", (e) => {
+      if (!isAdmin) {
+        e.preventDefault();
+        e.stopPropagation();
+        return false;
+      }
+    }, true);
+
+    // Block middle-click / Ctrl+click / Shift+click from opening links in a new tab for students
+    document.addEventListener("auxclick", (e) => {
+      if (!isAdmin) {
+        e.preventDefault();
+        e.stopPropagation();
+        return false;
+      }
+    }, true);
+
+    document.addEventListener("click", (e) => {
+      if (!isAdmin && (e.ctrlKey || e.metaKey || e.shiftKey)) {
+        const link = e.target.closest("a");
+        if (link && !link.closest("#pending-access-box")) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }
+    }, true);
+
+    // Download PDF directly without exposing an <a href> tag that offers "Open link in new tab"
+    window.downloadPdfSafe = async function(lessonId, btnEl) {
+      const lesson = allLessons.find(l => l.id === lessonId);
+      if (!lesson || !lesson.pdf_url) return;
+
+      const originalText = btnEl.textContent;
+      btnEl.disabled = true;
+      btnEl.textContent = "Downloading...";
+
+      try {
+        const res = await fetch(lesson.pdf_url);
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const tempLink = document.createElement("a");
+        tempLink.href = blobUrl;
+        tempLink.download = `${lesson.title.replace(/[^\w\s-]/g, "").trim() || "Worksheet"}.pdf`;
+        document.body.appendChild(tempLink);
+        tempLink.click();
+        tempLink.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+      } catch (err) {
+        alert("Could not download PDF. Please check your connection and try again.");
+      } finally {
+        btnEl.disabled = false;
+        btnEl.textContent = originalText;
+      }
+    };
+
+    function extractVideoId(url) {
       if (!url) return "";
       const match = url.match(/(?:youtu\.be\/|(?:m\.|www\.)?youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/))([\w-]{11})/);
-      return match
-        ? `https://www.youtube-nocookie.com/embed/${match[1]}?rel=0&modestbranding=1&iv_load_policy=3&disablekb=1`
-        : "";
+      return match ? match[1] : "";
     }
+
+    function toLockedEmbedUrl(videoId) {
+      if (!videoId) return "";
+      const origin = encodeURIComponent(window.location.origin);
+      return `https://www.youtube-nocookie.com/embed/${videoId}?enablejsapi=1&controls=0&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1&fs=0&playsinline=1&origin=${origin}`;
+    }
+
+    function formatTime(sec) {
+      sec = Math.max(0, Math.floor(sec || 0));
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m}:${s < 10 ? "0" : ""}${s}`;
+    }
+
+    function initCustomPlayers() {
+      if (!window.YT || !window.YT.Player) {
+        setTimeout(initCustomPlayers, 300);
+        return;
+      }
+      document.querySelectorAll("iframe[data-yt-id]").forEach((iframe) => {
+        const domId = iframe.id;
+        if (ytPlayers[domId]) return;
+        ytPlayers[domId] = new window.YT.Player(domId, {
+          events: {
+            onStateChange: (event) => {
+              const btn = document.querySelector(`[data-play-btn="${domId}"]`);
+              if (!btn) return;
+              btn.textContent = event.data === window.YT.PlayerState.PLAYING ? "Pause" : "Play";
+            }
+          }
+        });
+      });
+
+      if (!progressTimer) {
+        progressTimer = setInterval(() => {
+          Object.keys(ytPlayers).forEach((domId) => {
+            const p = ytPlayers[domId];
+            if (!p || typeof p.getCurrentTime !== "function" || typeof p.getDuration !== "function") return;
+            const cur = p.getCurrentTime() || 0;
+            const dur = p.getDuration() || 0;
+            const slider = document.querySelector(`[data-seek="${domId}"]`);
+            const label = document.querySelector(`[data-time="${domId}"]`);
+            if (slider && dur > 0 && document.activeElement !== slider) {
+              slider.value = Math.round((cur / dur) * 100);
+            }
+            if (label) {
+              label.textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
+            }
+          });
+        }, 500);
+      }
+    }
+
+    window.togglePlay = function(domId) {
+      const p = ytPlayers[domId];
+      if (!p || typeof p.getPlayerState !== "function") return;
+      if (p.getPlayerState() === window.YT.PlayerState.PLAYING) {
+        p.pauseVideo();
+      } else {
+        p.playVideo();
+      }
+    };
+
+    window.skipVideo = function(domId, delta) {
+      const p = ytPlayers[domId];
+      if (!p || typeof p.getCurrentTime !== "function") return;
+      p.seekTo(Math.max(0, p.getCurrentTime() + delta), true);
+    };
+
+    window.scrubVideo = function(domId, percent) {
+      const p = ytPlayers[domId];
+      if (!p || typeof p.getDuration !== "function") return;
+      const dur = p.getDuration();
+      if (dur > 0) p.seekTo((percent / 100) * dur, true);
+    };
+
+    window.togglePlayerFullscreen = function(boxId) {
+      const box = document.getElementById(boxId);
+      if (!box) return;
+
+      const isNativeFs = document.fullscreenElement || document.webkitFullscreenElement;
+      const isPseudoFs = box.classList.contains("pseudo-fullscreen");
+
+      if (!isNativeFs && !isPseudoFs) {
+        if (box.requestFullscreen) {
+          box.requestFullscreen().catch(() => box.classList.add("pseudo-fullscreen"));
+        } else if (box.webkitRequestFullscreen) {
+          box.webkitRequestFullscreen();
+        } else {
+          box.classList.add("pseudo-fullscreen");
+        }
+      } else {
+        box.classList.remove("pseudo-fullscreen");
+        if (document.exitFullscreen && document.fullscreenElement) {
+          document.exitFullscreen();
+        } else if (document.webkitExitFullscreen && document.webkitFullscreenElement) {
+          document.webkitExitFullscreen();
+        }
+      }
+    };
 
     function setAuthButtonsDisabled(disabled) {
       document.getElementById("login-btn").disabled = disabled;
@@ -574,6 +818,7 @@
 
     function renderLessons(filterLevel) {
       currentFilter = filterLevel;
+      ytPlayers = {};
       const grid = document.getElementById("lessons-grid");
       const filtered = (!isAdmin || filterLevel === "All")
         ? allLessons
@@ -584,20 +829,39 @@
         return;
       }
       grid.innerHTML = filtered.map(l => {
-        const embed = toProtectedEmbedUrl(l.youtube_url);
+        const videoId = extractVideoId(l.youtube_url);
+        const embed = toLockedEmbedUrl(videoId);
+        const domId = `yt-player-${l.id}`;
+        const boxId = `player-box-${l.id}`;
         return `
           <div class="card protected-card">
             <span class="tag">${l.level}</span>
             <h3>${l.title}</h3>
             ${embed ? `
-              <div class="video-wrap">
-                <div class="yt-shield-top"></div>
-                <div class="yt-shield-logo"></div>
-                <iframe src="${embed}" loading="lazy" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+              <div class="locked-player-box" id="${boxId}">
+                <div class="video-wrap">
+                  <div class="full-glass-shield" onclick="togglePlay('${domId}')" ondblclick="event.stopPropagation(); event.preventDefault();"></div>
+                  <iframe
+                    id="${domId}"
+                    data-yt-id="${videoId}"
+                    src="${embed}"
+                    sandbox="allow-scripts allow-same-origin allow-presentation"
+                    loading="lazy"
+                    allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture">
+                  </iframe>
+                </div>
+                <div class="custom-controls">
+                  <button type="button" class="ctrl-btn" data-play-btn="${domId}" onclick="togglePlay('${domId}')">Play</button>
+                  <button type="button" class="ctrl-btn" onclick="skipVideo('${domId}', -10)">-10s</button>
+                  <button type="button" class="ctrl-btn" onclick="skipVideo('${domId}', 10)">+10s</button>
+                  <input type="range" class="seek-slider" data-seek="${domId}" min="0" max="100" value="0" oninput="scrubVideo('${domId}', this.value)" />
+                  <span class="time-display" data-time="${domId}">0:00 / 0:00</span>
+                  <button type="button" class="ctrl-btn" onclick="togglePlayerFullscreen('${boxId}')">Full</button>
+                </div>
               </div>
             ` : ""}
             <div class="card-actions">
-              ${l.pdf_url ? `<a href="${l.pdf_url}" target="_blank" rel="noopener noreferrer" class="btn-primary">Download PDF Notes</a>` : ""}
+              ${l.pdf_url ? `<button type="button" class="btn-primary" style="border:none; cursor:pointer;" onclick="downloadPdfSafe(${l.id}, this)">Download PDF Notes</button>` : ""}
               ${isAdmin ? `
                 <button type="button" class="btn-edit" onclick="editVideoLink(${l.id})">Edit / Remove Link</button>
                 <button type="button" class="btn-delete" onclick="deleteLesson(${l.id})">Delete</button>
@@ -606,6 +870,8 @@
           </div>
         `;
       }).join("");
+
+      initCustomPlayers();
     }
 
     document.getElementById("filter-bar").addEventListener("click", (e) => {

@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Student Portal | NiharshDoesMaths Academy</title>
   <link rel="stylesheet" href="style.css" />
+  <!-- Plotly & KaTeX for Interactive Visual AI Tutor -->
+  <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <!-- Supabase SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script>
     if (!window.supabase) {
@@ -183,6 +189,85 @@
       border-radius: 8px; text-decoration: none;
     }
     button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* Visual AI Tutor Styles */
+    .ai-tutor-card {
+      margin-bottom: 36px;
+      border: 2px solid var(--navy-dark);
+    }
+    .ai-controls-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .ai-controls-row select, .ai-controls-row input[type="file"] {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+      font-size: 0.92rem;
+    }
+    .ai-textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+      font-size: 0.95rem;
+      font-family: inherit;
+      resize: vertical;
+    }
+    .ai-chalkboard {
+      background: #101d42;
+      color: #fff;
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .ai-board-screen {
+      min-height: 85px;
+      padding: 16px;
+      background: #0b132b;
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 8px;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      margin: 12px 0;
+    }
+    .ai-captions {
+      font-size: 0.95rem;
+      color: #e2e8f0;
+      text-align: center;
+      font-style: italic;
+    }
+    .ai-sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+      padding: 12px;
+      background: #f8fafc;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+    }
+    .ai-final-box {
+      margin-top: 14px;
+      padding: 12px 16px;
+      background: #f3e8ff;
+      border-left: 4px solid #6d28d9;
+      border-radius: 8px;
+    }
+    .ai-pitfalls-box {
+      margin-top: 12px;
+      padding: 12px 16px;
+      background: #fffbeb;
+      border-left: 4px solid #f59e0b;
+      border-radius: 8px;
+    }
   </style>
 </head>
 <body>
@@ -293,10 +378,73 @@
       <p id="upload-status" class="status-msg"></p>
     </div>
 
-    <!-- LESSON LIBRARY WRAPPER -->
+    <!-- VISUAL AI TUTOR & LESSON LIBRARY WRAPPER -->
     <div id="library-section" class="hidden">
-      <h2 style="text-align:left; margin-bottom:12px;">Chapter Videos & Worksheets</h2>
       <div id="student-level-badge" class="student-badge hidden"></div>
+
+      <!-- VISUAL & VIDEO AI MATHS TUTOR (AT TOP) -->
+      <section id="ai-visual-tutor" class="card ai-tutor-card">
+        <span class="tag">24/7 AI Study Assistant</span>
+        <h2 style="text-align:left; margin:8px 0 6px;">Visual & Video AI Maths Tutor</h2>
+        <p style="font-size:0.92rem; color:#4b5563; margin-bottom:16px;">
+          Ask any Form 3 to Upper 6 maths question or upload a photo of a past-paper problem to get a step-by-step KaTeX derivation, interactive 2D/3D graph, and narrated chalkboard video.
+        </p>
+
+        <div class="ai-controls-row">
+          <label for="aiLevelSelect" style="font-weight:600; color:var(--navy-dark);">Syllabus Level:</label>
+          <select id="aiLevelSelect">
+            <option value="Form 3 - O-Level / IGCSE Maths">Form 3 / O-Level / IGCSE Maths</option>
+            <option value="O-Level / IGCSE Additional Maths">O-Level / IGCSE Additional Maths</option>
+            <option value="A-Level Pure & Further Maths" selected>Lower 6 / Upper 6 (AS & A-Level)</option>
+          </select>
+
+          <label for="aiImageInput" style="font-weight:600; color:var(--navy-dark);">Problem Image (Optional):</label>
+          <input type="file" id="aiImageInput" accept="image/*" />
+        </div>
+
+        <textarea id="aiQuestion" class="ai-textarea" rows="3" placeholder="e.g., Find the turning points of y = x^3 - 3x^2 + 2 and sketch the curve..."></textarea>
+
+        <button type="button" id="aiAskBtn" class="btn-primary" style="margin-top:12px; border:none; cursor:pointer;" onclick="askPortalTutor()">
+          ▶ Solve & Play Visual Explanation
+        </button>
+
+        <div id="aiErrorBox" class="status-msg" style="color:#b91c1c; display:none;"></div>
+
+        <div id="aiOutput" style="display:none; margin-top:22px;">
+          <!-- Animated Chalkboard Video -->
+          <div class="ai-chalkboard">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <strong style="color:#c4b5fd;">Animated Chalkboard Lesson</strong>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="ctrl-btn" onclick="playPortalVideo()">▶ Replay</button>
+                <button type="button" class="ctrl-btn" onclick="stopPortalVideo()">■ Stop Voice</button>
+              </div>
+            </div>
+            <div id="aiVideoBoard" class="ai-board-screen"></div>
+            <div id="aiVideoCaptions" class="ai-captions"></div>
+          </div>
+
+          <!-- Interactive 2D/3D Graph -->
+          <div id="aiPlotCard" style="border:1px solid var(--border-soft); border-radius:10px; padding:14px; margin-bottom:18px; background:#fff;">
+            <div id="aiSlidersContainer" class="ai-sliders-grid" style="display:none;"></div>
+            <div id="aiPlot" style="width:100%; height:430px;"></div>
+          </div>
+
+          <!-- Step-by-Step Solution -->
+          <div style="border:1px solid var(--border-soft); border-radius:10px; padding:18px; background:#fff;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h3 style="margin:0;">Step-by-Step Solution</h3>
+              <span id="aiTopicBadge" class="tag"></span>
+            </div>
+            <ol id="aiStepsList" style="line-height:1.7; padding-left:20px;"></ol>
+            <div id="aiFinalAnswer" class="ai-final-box"></div>
+            <div id="aiPitfallsBox" class="ai-pitfalls-box" style="display:none;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHAPTER VIDEOS & WORKSHEETS -->
+      <h2 style="text-align:left; margin-bottom:12px;">Chapter Videos & Worksheets</h2>
 
       <div class="filter-bar hidden" id="filter-bar">
         <button type="button" class="filter-btn active" data-level="All">All Levels</button>
@@ -319,6 +467,7 @@
   <script>
     const SUPABASE_URL = "https://kaalqpnjlhfdheymlvpa.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_z-BRb3n_l_EijybQac16vg_3uwiwRO_";
+    const EDGE_FUNCTION_URL = "https://kaalqpnjlhfdheymlvpa.supabase.co/functions/v1/ask-visual";
     const ADMIN_EMAIL = "niharshdomee@gmail.com";
 
     const errBox = document.getElementById("login-error");
@@ -335,6 +484,11 @@
     let ytPlayers = {};
     let progressTimer = null;
     let activeBoxId = null;
+
+    // AI Tutor state
+    let portalLesson = null;
+    let portalSliders = {};
+    let portalVideoPlaying = false;
 
     // Load YouTube IFrame API for custom in-site controls
     const ytScript = document.createElement("script");
@@ -603,11 +757,21 @@
             librarySection.classList.remove("hidden");
             studentBadge.textContent = `Enrolled Class: ${assignedLevel}`;
             studentBadge.classList.remove("hidden");
+            // Pre-select matching AI syllabus level for the student
+            const aiLevelEl = document.getElementById("aiLevelSelect");
+            if (assignedLevel.includes("Additional-Maths")) {
+              aiLevelEl.value = "O-Level / IGCSE Additional Maths";
+            } else if (assignedLevel.includes("AS-Level") || assignedLevel.includes("A-Level")) {
+              aiLevelEl.value = "A-Level Pure & Further Maths";
+            } else {
+              aiLevelEl.value = "Form 3 - O-Level / IGCSE Maths";
+            }
             currentFilter = "All";
             loadLessons();
           }
         }
       } else {
+        stopPortalVideo();
         isAdmin = false;
         adminPanel.classList.add("hidden");
         filterBar.classList.add("hidden");
@@ -775,6 +939,7 @@
     });
 
     document.getElementById("logout-btn").addEventListener("click", async () => {
+      stopPortalVideo();
       await sb.auth.signOut();
       checkSession();
     });
@@ -937,6 +1102,248 @@
       e.target.classList.add("active");
       renderLessons(e.target.dataset.level);
     });
+
+    // ---------- VISUAL & VIDEO AI TUTOR LOGIC ----------
+
+    function renderPortalLatex(el) {
+      if (window.renderMathInElement) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "$", right: "$", display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    function portalFileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve({ base64: reader.result.split(",")[1], mimeType: file.type });
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function drawPortalPlot(fraction = 1.0) {
+      if (!portalLesson || portalLesson.plot_type === "none" || !window.Plotly) return;
+      const keys = Object.keys(portalSliders);
+      const vals = keys.map(k => portalSliders[k]);
+      const frac = Math.max(0.05, Math.min(1.0, fraction));
+
+      if (portalLesson.plot_type === "2d") {
+        const traces = portalLesson.curves_2d.map(c => {
+          const totalN = 350;
+          const visN = Math.max(2, Math.ceil(totalN * frac));
+          const step = (c.param_max - c.param_min) / (totalN - 1);
+          const xs = [], ys = [];
+
+          if (c.mode === "cartesian") {
+            const fnY = new Function("x", ...keys, "return " + c.y_expr + ";");
+            for (let i = 0; i < visN; i++) {
+              const x = c.param_min + i * step;
+              xs.push(x);
+              try {
+                const y = fnY(x, ...vals);
+                ys.push(Number.isFinite(y) && Math.abs(y) < 1e4 ? y : null);
+              } catch { ys.push(null); }
+            }
+          } else if (c.mode === "parametric") {
+            const fnX = new Function("t", ...keys, "return " + c.x_expr + ";");
+            const fnY = new Function("t", ...keys, "return " + c.y_expr + ";");
+            for (let i = 0; i < visN; i++) {
+              const t = c.param_min + i * step;
+              try { xs.push(fnX(t, ...vals)); ys.push(fnY(t, ...vals)); } catch { xs.push(null); ys.push(null); }
+            }
+          } else if (c.mode === "polar") {
+            const fnR = new Function("theta", ...keys, "return " + c.r_expr + ";");
+            for (let i = 0; i < visN; i++) {
+              const th = c.param_min + i * step;
+              try { const r = fnR(th, ...vals); xs.push(r * Math.cos(th)); ys.push(r * Math.sin(th)); } catch { xs.push(null); ys.push(null); }
+            }
+          }
+          return {
+            x: xs, y: ys, mode: "lines", name: c.label,
+            fill: c.fill_to_zero ? "tozeroy" : "none",
+            line: { color: c.color, width: 3, dash: c.dash }
+          };
+        });
+
+        if (portalLesson.highlight_points?.length && frac >= 0.75) {
+          traces.push({
+            x: portalLesson.highlight_points.map(p => p.x),
+            y: portalLesson.highlight_points.map(p => p.y),
+            text: portalLesson.highlight_points.map(p => p.label),
+            mode: "markers+text", textposition: "top center", name: "Key Points",
+            marker: { color: "#dc2626", size: 10 }
+          });
+        }
+
+        Plotly.react("aiPlot", traces, {
+          title: portalLesson.plot_title,
+          xaxis: { title: portalLesson.x_label, zeroline: true, range: portalLesson.x_range.length === 2 ? portalLesson.x_range : undefined },
+          yaxis: { title: portalLesson.y_label, zeroline: true, range: portalLesson.y_range.length === 2 ? portalLesson.y_range : undefined, scaleanchor: portalLesson.equal_aspect ? "x" : undefined },
+          margin: { t: 45, l: 50, r: 25, b: 45 }
+        }, { responsive: true });
+
+      } else if (portalLesson.plot_type === "3d" && portalLesson.surface_3d) {
+        const s = portalLesson.surface_3d;
+        const N = 40, xG = [], yG = [];
+        for (let i = 0; i < N; i++) {
+          xG.push(s.x_min + (i * (s.x_max - s.x_min)) / (N - 1));
+          yG.push(s.y_min + (i * (s.y_max - s.y_min)) / (N - 1));
+        }
+        const fnZ = new Function("x", "y", ...keys, "return " + s.z_expr + ";");
+        const zM = yG.map(y => xG.map(x => {
+          try { const z = fnZ(x, y, ...vals); return Number.isFinite(z) ? z : null; } catch { return null; }
+        }));
+        Plotly.react("aiPlot", [{ type: "surface", x: xG, y: yG, z: zM, colorscale: "Viridis" }], {
+          title: portalLesson.plot_title,
+          scene: { xaxis: { title: portalLesson.x_label }, yaxis: { title: portalLesson.y_label }, zaxis: { title: portalLesson.z_label } },
+          margin: { t: 45, l: 10, r: 10, b: 10 }
+        }, { responsive: true });
+      }
+    }
+
+    window.stopPortalVideo = function() {
+      portalVideoPlaying = false;
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    };
+
+    window.playPortalVideo = async function() {
+      if (!portalLesson?.video_scenes?.length) return;
+      stopPortalVideo();
+      portalVideoPlaying = true;
+      const board = document.getElementById("aiVideoBoard");
+      const captions = document.getElementById("aiVideoCaptions");
+
+      for (const scene of portalLesson.video_scenes) {
+        if (!portalVideoPlaying) break;
+        board.innerHTML = scene.board_latex;
+        captions.textContent = scene.narration;
+        renderPortalLatex(board);
+        if (portalLesson.plot_type === "2d") drawPortalPlot(scene.curve_fraction);
+
+        await new Promise(resolve => {
+          if (!("speechSynthesis" in window)) {
+            setTimeout(resolve, 2500);
+            return;
+          }
+          const u = new SpeechSynthesisUtterance(scene.narration);
+          u.rate = 1.02;
+          u.onend = resolve;
+          u.onerror = resolve;
+          window.speechSynthesis.speak(u);
+        });
+      }
+      portalVideoPlaying = false;
+      if (portalLesson.plot_type === "2d") drawPortalPlot(1.0);
+    };
+
+    window.askPortalTutor = async function() {
+      const btn = document.getElementById("aiAskBtn");
+      const errEl = document.getElementById("aiErrorBox");
+      const outBox = document.getElementById("aiOutput");
+      const question = document.getElementById("aiQuestion").value.trim();
+      const level = document.getElementById("aiLevelSelect").value;
+      const imgFile = document.getElementById("aiImageInput").files[0];
+
+      if (!question && !imgFile) return;
+
+      stopPortalVideo();
+      btn.disabled = true;
+      btn.textContent = "Generating Lesson...";
+      errEl.style.display = "none";
+      outBox.style.display = "none";
+
+      try {
+        const { data: { session } } = await sb.auth.getSession();
+        if (!session) throw new Error("Please sign in to your account first.");
+
+        const payload = {
+          question: question || "Solve the attached mathematics problem completely.",
+          level
+        };
+        if (imgFile) {
+          const imgData = await portalFileToBase64(imgFile);
+          payload.image_base64 = imgData.base64;
+          payload.image_mime_type = imgData.mimeType;
+        }
+
+        const res = await fetch(EDGE_FUNCTION_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${session.access_token}`
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Error " + res.status);
+
+        portalLesson = data;
+        document.getElementById("aiTopicBadge").textContent = data.topic_classification;
+
+        const stepsList = document.getElementById("aiStepsList");
+        stepsList.innerHTML = "";
+        data.explanation_steps.forEach(s => {
+          const li = document.createElement("li");
+          li.textContent = s;
+          stepsList.appendChild(li);
+        });
+        document.getElementById("aiFinalAnswer").innerHTML = "<strong>Final Answer:</strong> " + data.final_answer;
+
+        const pitfallsBox = document.getElementById("aiPitfallsBox");
+        if (data.exam_pitfalls_and_notes?.length) {
+          pitfallsBox.style.display = "block";
+          pitfallsBox.innerHTML = "<strong>Exam Notes & Pitfalls:</strong><ul>" +
+            data.exam_pitfalls_and_notes.map(n => `<li>${n}</li>`).join("") + "</ul>";
+        } else {
+          pitfallsBox.style.display = "none";
+        }
+
+        outBox.style.display = "block";
+        renderPortalLatex(outBox);
+
+        const plotCard = document.getElementById("aiPlotCard");
+        const slidersBox = document.getElementById("aiSlidersContainer");
+        portalSliders = {};
+
+        if (data.plot_type !== "none") {
+          plotCard.style.display = "block";
+          if (data.sliders?.length) {
+            slidersBox.style.display = "grid";
+            slidersBox.innerHTML = "";
+            data.sliders.forEach(sl => {
+              portalSliders[sl.name] = sl.default_val;
+              const div = document.createElement("div");
+              div.innerHTML = `<label style="display:flex;justify-content:space-between;font-size:0.85rem;font-weight:600;"><span>${sl.label} (${sl.name})</span><span id="pval_${sl.name}">${sl.default_val}</span></label><input type="range" min="${sl.min_val}" max="${sl.max_val}" step="${sl.step}" value="${sl.default_val}" style="width:100%;" />`;
+              div.querySelector("input").addEventListener("input", e => {
+                portalSliders[sl.name] = parseFloat(e.target.value);
+                document.getElementById(`pval_${sl.name}`).textContent = portalSliders[sl.name];
+                drawPortalPlot(1.0);
+              });
+              slidersBox.appendChild(div);
+            });
+          } else {
+            slidersBox.style.display = "none";
+          }
+          drawPortalPlot(1.0);
+        } else {
+          plotCard.style.display = "none";
+        }
+
+        playPortalVideo();
+      } catch (err) {
+        errEl.textContent = "Error: " + err.message;
+        errEl.style.display = "block";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "\u25B6 Solve & Play Visual Explanation";
+      }
+    };
 
     checkSession();
   </script>

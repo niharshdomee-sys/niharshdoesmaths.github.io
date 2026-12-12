@@ -77,7 +77,7 @@
       z-index: 1;
       pointer-events: none !important;
     }
-    /* Full-frame click shield: always sits above iframe even in fullscreen */
+    /* Full-frame click shield: single tap = Play/Pause, double tap = Full Screen */
     .full-glass-shield {
       position: absolute !important;
       inset: 0 !important;
@@ -88,34 +88,53 @@
       pointer-events: auto !important;
       cursor: pointer;
     }
-    /* Custom Control Bar */
+    /* Two-Row Custom Control Bar */
     .custom-controls {
       position: relative;
       z-index: 30;
       display: flex;
-      align-items: center;
+      flex-direction: column;
       gap: 8px;
-      padding: 8px 10px;
+      padding: 10px;
       background: #101d42;
       color: #fff;
       font-size: 0.82rem;
     }
+    .ctrl-btn-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      width: 100%;
+    }
+    .ctrl-seek-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
     .ctrl-btn {
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.16);
       color: #fff;
       border: none;
       border-radius: 6px;
-      padding: 5px 9px;
+      padding: 7px 6px;
       font-weight: 600;
+      font-size: 0.8rem;
       cursor: pointer;
+      text-align: center;
       white-space: nowrap;
     }
-    .ctrl-btn:hover { background: rgba(255, 255, 255, 0.26); }
+    .ctrl-btn:hover { background: rgba(255, 255, 255, 0.28); }
+    .ctrl-btn-fs {
+      background: #6d28d9;
+      color: #fff;
+    }
+    .ctrl-btn-fs:hover { background: #5b21b6; }
     .seek-slider {
       flex: 1;
       accent-color: #c4b5fd;
       cursor: pointer;
-      min-width: 60px;
+      min-width: 80px;
     }
     .time-display {
       font-variant-numeric: tabular-nums;
@@ -315,6 +334,7 @@
     let isRecoveryMode = window.location.hash.includes("type=recovery");
     let ytPlayers = {};
     let progressTimer = null;
+    let activeBoxId = null;
 
     // Load YouTube IFrame API for custom in-site controls
     const ytScript = document.createElement("script");
@@ -349,7 +369,27 @@
       }
     }, true);
 
-    // Download PDF directly without exposing an <a href> tag that offers "Open link in new tab"
+    // Press 'F' on keyboard to toggle fullscreen on active video
+    document.addEventListener("keydown", (e) => {
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT") return;
+      if ((e.key === "f" || e.key === "F") && activeBoxId) {
+        e.preventDefault();
+        togglePlayerFullscreen(activeBoxId);
+      }
+    });
+
+    function syncFullscreenButtons() {
+      const nativeEl = document.fullscreenElement || document.webkitFullscreenElement;
+      document.querySelectorAll("[data-fs-btn]").forEach((btn) => {
+        const boxId = btn.getAttribute("data-fs-btn");
+        const box = document.getElementById(boxId);
+        const isFs = (nativeEl && nativeEl.id === boxId) || (box && box.classList.contains("pseudo-fullscreen"));
+        btn.textContent = isFs ? "Exit Full" : "Full Screen";
+      });
+    }
+    document.addEventListener("fullscreenchange", syncFullscreenButtons);
+    document.addEventListener("webkitfullscreenchange", syncFullscreenButtons);
+
     window.downloadPdfSafe = async function(lessonId, btnEl) {
       const lesson = allLessons.find(l => l.id === lessonId);
       if (!lesson || !lesson.pdf_url) return;
@@ -435,7 +475,8 @@
       }
     }
 
-    window.togglePlay = function(domId) {
+    window.togglePlay = function(domId, boxId) {
+      if (boxId) activeBoxId = boxId;
       const p = ytPlayers[domId];
       if (!p || typeof p.getPlayerState !== "function") return;
       if (p.getPlayerState() === window.YT.PlayerState.PLAYING) {
@@ -445,13 +486,15 @@
       }
     };
 
-    window.skipVideo = function(domId, delta) {
+    window.skipVideo = function(domId, delta, boxId) {
+      if (boxId) activeBoxId = boxId;
       const p = ytPlayers[domId];
       if (!p || typeof p.getCurrentTime !== "function") return;
       p.seekTo(Math.max(0, p.getCurrentTime() + delta), true);
     };
 
-    window.scrubVideo = function(domId, percent) {
+    window.scrubVideo = function(domId, percent, boxId) {
+      if (boxId) activeBoxId = boxId;
       const p = ytPlayers[domId];
       if (!p || typeof p.getDuration !== "function") return;
       const dur = p.getDuration();
@@ -459,6 +502,7 @@
     };
 
     window.togglePlayerFullscreen = function(boxId) {
+      activeBoxId = boxId;
       const box = document.getElementById(boxId);
       if (!box) return;
 
@@ -467,11 +511,15 @@
 
       if (!isNativeFs && !isPseudoFs) {
         if (box.requestFullscreen) {
-          box.requestFullscreen().catch(() => box.classList.add("pseudo-fullscreen"));
+          box.requestFullscreen().catch(() => {
+            box.classList.add("pseudo-fullscreen");
+            syncFullscreenButtons();
+          });
         } else if (box.webkitRequestFullscreen) {
           box.webkitRequestFullscreen();
         } else {
           box.classList.add("pseudo-fullscreen");
+          syncFullscreenButtons();
         }
       } else {
         box.classList.remove("pseudo-fullscreen");
@@ -480,6 +528,7 @@
         } else if (document.webkitExitFullscreen && document.webkitFullscreenElement) {
           document.webkitExitFullscreen();
         }
+        syncFullscreenButtons();
       }
     };
 
@@ -828,11 +877,12 @@
         grid.innerHTML = "<p>No lessons uploaded for your class yet.</p>";
         return;
       }
-      grid.innerHTML = filtered.map(l => {
+      grid.innerHTML = filtered.map((l, idx) => {
         const videoId = extractVideoId(l.youtube_url);
         const embed = toLockedEmbedUrl(videoId);
         const domId = `yt-player-${l.id}`;
         const boxId = `player-box-${l.id}`;
+        if (idx === 0) activeBoxId = boxId;
         return `
           <div class="card protected-card">
             <span class="tag">${l.level}</span>
@@ -840,7 +890,10 @@
             ${embed ? `
               <div class="locked-player-box" id="${boxId}">
                 <div class="video-wrap">
-                  <div class="full-glass-shield" onclick="togglePlay('${domId}')" ondblclick="event.stopPropagation(); event.preventDefault();"></div>
+                  <div class="full-glass-shield"
+                       onclick="togglePlay('${domId}', '${boxId}')"
+                       ondblclick="event.stopPropagation(); event.preventDefault(); togglePlayerFullscreen('${boxId}');">
+                  </div>
                   <iframe
                     id="${domId}"
                     data-yt-id="${videoId}"
@@ -851,12 +904,16 @@
                   </iframe>
                 </div>
                 <div class="custom-controls">
-                  <button type="button" class="ctrl-btn" data-play-btn="${domId}" onclick="togglePlay('${domId}')">Play</button>
-                  <button type="button" class="ctrl-btn" onclick="skipVideo('${domId}', -10)">-10s</button>
-                  <button type="button" class="ctrl-btn" onclick="skipVideo('${domId}', 10)">+10s</button>
-                  <input type="range" class="seek-slider" data-seek="${domId}" min="0" max="100" value="0" oninput="scrubVideo('${domId}', this.value)" />
-                  <span class="time-display" data-time="${domId}">0:00 / 0:00</span>
-                  <button type="button" class="ctrl-btn" onclick="togglePlayerFullscreen('${boxId}')">Full</button>
+                  <div class="ctrl-btn-row">
+                    <button type="button" class="ctrl-btn" data-play-btn="${domId}" onclick="togglePlay('${domId}', '${boxId}')">Play</button>
+                    <button type="button" class="ctrl-btn" onclick="skipVideo('${domId}', -10, '${boxId}')">-10s</button>
+                    <button type="button" class="ctrl-btn" onclick="skipVideo('${domId}', 10, '${boxId}')">+10s</button>
+                    <button type="button" class="ctrl-btn ctrl-btn-fs" data-fs-btn="${boxId}" onclick="togglePlayerFullscreen('${boxId}')">Full Screen</button>
+                  </div>
+                  <div class="ctrl-seek-row">
+                    <input type="range" class="seek-slider" data-seek="${domId}" min="0" max="100" value="0" oninput="scrubVideo('${domId}', this.value, '${boxId}')" />
+                    <span class="time-display" data-time="${domId}">0:00 / 0:00</span>
+                  </div>
                 </div>
               </div>
             ` : ""}

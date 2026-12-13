@@ -18,7 +18,7 @@
     }
   </script>
   <style>
-    .portal-box { max-width: 960px; margin: 40px auto; padding: 0 20px; }
+    .portal-box { max-width: 1040px; margin: 40px auto; padding: 0 20px; }
     .login-card { max-width: 420px; margin: 60px auto; }
     .form-group { margin-bottom: 16px; }
     .form-group label { display: block; font-weight: 600; margin-bottom: 6px; color: var(--navy-dark); }
@@ -131,29 +131,12 @@
     }
     .ctrl-btn:hover { background: rgba(255, 255, 255, 0.28); }
     .ctrl-btn:active { transform: scale(0.97); }
-    .ctrl-btn-fs {
-      background: #6d28d9;
-      color: #fff;
-    }
+    .ctrl-btn-fs { background: #6d28d9; color: #fff; }
     .ctrl-btn-fs:hover { background: #5b21b6; }
-    .seek-slider {
-      flex: 1;
-      accent-color: #c4b5fd;
-      cursor: pointer;
-      min-width: 80px;
-    }
-    .time-display {
-      font-variant-numeric: tabular-nums;
-      font-size: 0.78rem;
-      opacity: 0.9;
-      white-space: nowrap;
-    }
+    .seek-slider { flex: 1; accent-color: #c4b5fd; cursor: pointer; min-width: 80px; }
+    .time-display { font-variant-numeric: tabular-nums; font-size: 0.78rem; opacity: 0.9; white-space: nowrap; }
 
-    .protected-card {
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-touch-callout: none;
-    }
+    .protected-card { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
     .hidden { display: none; }
     .status-msg { margin-top: 12px; font-size: 0.92rem; font-weight: 600; min-height: 20px; }
     .card-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
@@ -180,168 +163,82 @@
       background: #fff; color: var(--navy-dark); border: 1.5px solid var(--navy-dark);
       padding: 12px 18px; border-radius: 8px; font-weight: 600; cursor: pointer;
     }
-    .pending-card {
-      max-width: 520px; margin: 40px auto; text-align: center;
-      border: 2px solid var(--navy-dark);
-    }
-    .whatsapp-btn {
-      display: inline-block; line-height: 1.4; padding: 12px 20px;
-      border-radius: 8px; text-decoration: none;
-    }
+    .pending-card { max-width: 520px; margin: 40px auto; text-align: center; border: 2px solid var(--navy-dark); }
+    .whatsapp-btn { display: inline-block; line-height: 1.4; padding: 12px 20px; border-radius: 8px; text-decoration: none; }
     button:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    /* Enhanced Visual AI Tutor Styles */
-    .ai-tutor-card {
-      margin-bottom: 36px;
-      border: 2px solid var(--navy-dark);
-    }
-    .ai-controls-row {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-      align-items: center;
-      margin-bottom: 12px;
-    }
+    /* Enhanced Visual AI Tutor + Manim Side-by-Side Styles */
+    .ai-tutor-card { margin-bottom: 36px; border: 2px solid var(--navy-dark); }
+    .ai-controls-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
     .ai-controls-row select, .ai-controls-row input[type="file"] {
-      padding: 8px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border-soft);
-      font-size: 0.92rem;
+      padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border-soft); font-size: 0.92rem;
     }
     .ai-textarea {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border-soft);
-      font-size: 0.95rem;
-      font-family: inherit;
-      resize: vertical;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-    .ai-textarea:focus {
-      outline: none;
-      border-color: #6d28d9;
-      box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.14);
+      width: 100%; box-sizing: border-box; padding: 12px; border-radius: 8px;
+      border: 1px solid var(--border-soft); font-size: 0.95rem; font-family: inherit; resize: vertical;
     }
     .ai-chalkboard {
       background: linear-gradient(145deg, #0b132b 0%, #101d42 100%);
-      color: #fff;
-      border-radius: 12px;
-      padding: 18px;
-      margin-bottom: 18px;
+      color: #fff; border-radius: 12px; padding: 18px; margin-bottom: 18px;
       box-shadow: 0 8px 24px rgba(11, 19, 43, 0.18);
     }
     .ai-board-screen {
-      min-height: 92px;
-      padding: 18px;
-      background: rgba(11, 19, 43, 0.85);
-      border: 1px solid rgba(196, 181, 253, 0.25);
-      border-radius: 10px;
-      font-size: 1.28rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      margin: 12px 0;
-      transition: opacity 0.28s ease, transform 0.28s ease;
+      min-height: 92px; padding: 18px; background: rgba(11, 19, 43, 0.85);
+      border: 1px solid rgba(196, 181, 253, 0.25); border-radius: 10px;
+      font-size: 1.28rem; display: flex; align-items: center; justify-content: center;
+      text-align: center; margin: 12px 0; transition: opacity 0.28s ease, transform 0.28s ease;
     }
-    .ai-board-screen.board-transition {
-      opacity: 0.15;
-      transform: translateY(6px);
-    }
-    .ai-captions {
-      font-size: 0.96rem;
-      color: #e2e8f0;
-      text-align: center;
-      font-style: italic;
-      min-height: 24px;
-      transition: opacity 0.25s ease;
-    }
-    .ai-progress-track {
-      width: 100%;
-      height: 5px;
-      background: rgba(255, 255, 255, 0.14);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 12px;
-    }
-    .ai-progress-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #8b5cf6, #c4b5fd);
-      border-radius: 999px;
-      transition: width 0.12s linear;
-    }
-    .ai-scene-pills {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      justify-content: center;
-      margin-top: 12px;
-    }
+    .ai-board-screen.board-transition { opacity: 0.15; transform: translateY(6px); }
+    .ai-captions { font-size: 0.96rem; color: #e2e8f0; text-align: center; font-style: italic; min-height: 24px; }
+    .ai-progress-track { width: 100%; height: 5px; background: rgba(255, 255, 255, 0.14); border-radius: 999px; overflow: hidden; margin-top: 12px; }
+    .ai-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #8b5cf6, #c4b5fd); border-radius: 999px; transition: width 0.12s linear; }
+    .ai-scene-pills { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-top: 12px; }
     .scene-pill {
-      background: rgba(255, 255, 255, 0.12);
-      color: #cbd5e1;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 999px;
-      padding: 4px 11px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
+      background: rgba(255, 255, 255, 0.12); color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 999px;
+      padding: 4px 11px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
     }
-    .scene-pill:hover {
-      background: rgba(255, 255, 255, 0.24);
-      color: #fff;
+    .scene-pill.active { background: #6d28d9; border-color: #c4b5fd; color: #fff; box-shadow: 0 0 10px rgba(139, 92, 246, 0.45); }
+
+    /* Dual Visual Grid: Interactive Graph + Manim Video Together */
+    .ai-visual-dual {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
     }
-    .scene-pill.active {
-      background: #6d28d9;
-      border-color: #c4b5fd;
+    .ai-visual-dual.has-manim {
+      grid-template-columns: 1.15fr 0.85fr;
+    }
+    @media (max-width: 820px) {
+      .ai-visual-dual.has-manim { grid-template-columns: 1fr; }
+    }
+    .manim-companion-card {
+      background: #0b132b;
       color: #fff;
-      box-shadow: 0 0 10px rgba(139, 92, 246, 0.45);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid #312e81;
+    }
+    .manim-companion-card video {
+      width: 100%;
+      border-radius: 8px;
+      background: #000;
+      margin-top: 10px;
     }
     .ai-sliders-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-      margin-bottom: 14px;
-      padding: 14px;
-      background: #f5f3ff;
-      border-radius: 10px;
-      border: 1px solid #ddd6fe;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px; margin-bottom: 14px; padding: 14px;
+      background: #f5f3ff; border-radius: 10px; border: 1px solid #ddd6fe;
     }
-    .ai-slider-item input[type="range"] {
-      width: 100%;
-      accent-color: #6d28d9;
-      cursor: pointer;
-      margin-top: 4px;
-    }
-    .ai-step-item {
-      padding: 8px 12px;
-      margin-bottom: 6px;
-      border-radius: 8px;
-      border-left: 3px solid transparent;
-      transition: background 0.25s ease, border-color 0.25s ease;
-    }
-    .ai-step-item.active-step {
-      background: #f5f3ff;
-      border-left-color: #6d28d9;
-    }
-    .ai-final-box {
-      margin-top: 14px;
-      padding: 14px 18px;
-      background: #f3e8ff;
-      border-left: 4px solid #6d28d9;
-      border-radius: 8px;
-    }
-    .ai-pitfalls-box {
-      margin-top: 12px;
-      padding: 14px 18px;
-      background: #fffbeb;
-      border-left: 4px solid #f59e0b;
-      border-radius: 8px;
-    }
+    .ai-slider-item input[type="range"] { width: 100%; accent-color: #6d28d9; cursor: pointer; margin-top: 4px; }
+    .ai-step-item { padding: 8px 12px; margin-bottom: 6px; border-radius: 8px; border-left: 3px solid transparent; transition: background 0.25s ease; }
+    .ai-step-item.active-step { background: #f5f3ff; border-left-color: #6d28d9; }
+    .ai-final-box { margin-top: 14px; padding: 14px 18px; background: #f3e8ff; border-left: 4px solid #6d28d9; border-radius: 8px; }
+    .ai-pitfalls-box { margin-top: 12px; padding: 14px 18px; background: #fffbeb; border-left: 4px solid #f59e0b; border-radius: 8px; }
   </style>
 </head>
 <body>
@@ -418,7 +315,7 @@
     <!-- ADMIN UPLOAD PANEL -->
     <div id="admin-panel" class="card hidden" style="margin-bottom: 32px; border: 2px solid var(--navy-dark);">
       <span class="tag">Tutor Admin Panel</span>
-      <h3>Upload New Chapter Video & LaTeX PDF</h3>
+      <h3>Upload New Chapter Video, Manim Clip & LaTeX PDF</h3>
       <div class="grid-3" style="margin-top:14px;">
         <div class="form-group">
           <label>Class Level</label>
@@ -436,17 +333,17 @@
           </select>
         </div>
         <div class="form-group">
-          <label>Chapter / Worksheet Title</label>
-          <input type="text" id="lesson-title" placeholder="e.g., Differentiation Past Paper Drill" />
+          <label>Chapter / Topic Title (Include keywords like "Asymptotes" or "Differentiation")</label>
+          <input type="text" id="lesson-title" placeholder="e.g., Rational Functions & Asymptotes (Manim)" />
         </div>
         <div class="form-group">
-          <label>Unlisted YouTube Link</label>
+          <label>Unlisted YouTube Link (Optional)</label>
           <input type="url" id="lesson-youtube" placeholder="https://youtu.be/..." />
         </div>
       </div>
       <div class="form-group">
-        <label>Compiled LaTeX PDF File</label>
-        <input type="file" id="lesson-pdf" accept="application/pdf" />
+        <label>Compiled LaTeX PDF OR Rendered Manim MP4 Video</label>
+        <input type="file" id="lesson-pdf" accept="application/pdf,video/mp4" />
       </div>
       <button type="button" id="upload-btn" class="btn-primary" style="border:none; cursor:pointer;">Publish to Student Portal</button>
       <p id="upload-status" class="status-msg"></p>
@@ -456,12 +353,12 @@
     <div id="library-section" class="hidden">
       <div id="student-level-badge" class="student-badge hidden"></div>
 
-      <!-- VISUAL & VIDEO AI MATHS TUTOR -->
+      <!-- VISUAL & VIDEO AI MATHS TUTOR + MANIM VIDEO TOGETHER -->
       <section id="ai-visual-tutor" class="card ai-tutor-card">
-        <span class="tag">24/7 Interactive AI Study Assistant</span>
+        <span class="tag">24/7 Interactive AI & Manim Study Studio</span>
         <h2 style="text-align:left; margin:8px 0 6px;">Visual & Video AI Maths Tutor</h2>
         <p style="font-size:0.92rem; color:#4b5563; margin-bottom:16px;">
-          Ask any Form 3 to Upper 6 maths question or upload a photo of a past-paper problem for step-by-step KaTeX derivations, 60fps interactive 2D/3D graphs with parameter sliders, and a narrated chalkboard lesson.
+          Ask any Form 3 to Upper 6 maths question or upload a photo of a past-paper problem for step-by-step KaTeX derivations, 60fps interactive graphs with asymptotes & sliders, and paired Manim animations.
         </p>
 
         <div class="ai-controls-row">
@@ -476,11 +373,16 @@
           <input type="file" id="aiImageInput" accept="image/*" />
         </div>
 
-        <textarea id="aiQuestion" class="ai-textarea" rows="3" placeholder="e.g., Find the turning points of y = x^3 - 3x^2 + 2, show the tangent at x = 1, and sketch the curve..."></textarea>
+        <textarea id="aiQuestion" class="ai-textarea" rows="3" placeholder="e.g., Sketch y = (2x + 1)/(x - 3) showing all asymptotes and intercepts..."></textarea>
 
-        <button type="button" id="aiAskBtn" class="btn-primary" style="margin-top:12px; border:none; cursor:pointer;" onclick="askPortalTutor()">
-          ▶ Solve & Play Visual Explanation
-        </button>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
+          <button type="button" id="aiAskBtn" class="btn-primary" style="border:none; cursor:pointer;" onclick="askPortalTutor()">
+            ▶ Solve & Play Visual Explanation
+          </button>
+          <button type="button" id="copyManimBtn" class="btn-edit hidden" onclick="copyManimScript()">
+            Copy Manim Python Script (.py)
+          </button>
+        </div>
 
         <div id="aiErrorBox" class="status-msg" style="color:#b91c1c; display:none;"></div>
 
@@ -502,14 +404,27 @@
             <div id="aiScenePills" class="ai-scene-pills"></div>
           </div>
 
-          <!-- Interactive 2D/3D Graph -->
-          <div id="aiPlotCard" style="border:1px solid var(--border-soft); border-radius:12px; padding:16px; margin-bottom:18px; background:#fff;">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-              <span style="font-size:0.84rem; font-weight:600; color:#4b5563;">Tip: Drag sliders to morph parameters, scroll to zoom, or hover any point on the curve.</span>
-              <button type="button" class="btn-edit" id="aiResetSlidersBtn" style="display:none;" onclick="resetPortalSliders()">Reset Parameters</button>
+          <!-- Dual Side-by-Side Container: Interactive 2D/3D Graph + Paired Manim Video -->
+          <div id="aiVisualDual" class="ai-visual-dual">
+            <!-- Left: Interactive Plotly Graph -->
+            <div id="aiPlotCard" style="border:1px solid var(--border-soft); border-radius:12px; padding:16px; background:#fff;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                <span style="font-size:0.84rem; font-weight:600; color:#4b5563;">Interactive Graph (Asymptotes, Tangents & Sliders)</span>
+                <button type="button" class="btn-edit" id="aiResetSlidersBtn" style="display:none;" onclick="resetPortalSliders()">Reset Parameters</button>
+              </div>
+              <div id="aiSlidersContainer" class="ai-sliders-grid" style="display:none;"></div>
+              <div id="aiPlot" style="width:100%; height:450px;"></div>
             </div>
-            <div id="aiSlidersContainer" class="ai-sliders-grid" style="display:none;"></div>
-            <div id="aiPlot" style="width:100%; height:460px;"></div>
+
+            <!-- Right: Paired Manim Animation Video -->
+            <div id="aiManimBox" class="manim-companion-card hidden">
+              <div>
+                <span class="tag" style="background:#6d28d9; color:#fff;">Manim Concept Animation</span>
+                <h4 id="aiManimTitle" style="margin:8px 0 4px; color:#f8fafc;">Related Manim Visual</h4>
+                <p style="font-size:0.82rem; color:#cbd5e1; margin:0;">Pre-rendered Manim animation matching this topic.</p>
+              </div>
+              <div id="aiManimPlayerWrap"></div>
+            </div>
           </div>
 
           <!-- Step-by-Step Solution -->
@@ -552,6 +467,11 @@
     const EDGE_FUNCTION_URL = "https://kaalqpnjlhfdheymlvpa.supabase.co/functions/v1/ask-visual";
     const ADMIN_EMAIL = "niharshdomee@gmail.com";
 
+    // Optional: Map topic keywords to direct Manim MP4 URLs (or upload MP4s via Admin Panel)
+    const MANIM_LIBRARY = [
+      // Example: { keywords: ["asymptote", "rational"], title: "Rational Functions & Asymptotes", mp4Url: "https://..." }
+    ];
+
     const errBox = document.getElementById("login-error");
     if (!window.supabase) {
       errBox.textContent = "Connection error: Could not load portal scripts. Please check your internet and refresh.";
@@ -575,35 +495,22 @@
     let currentCurveFraction = 1.0;
     let animFrameId = null;
 
-    // Load YouTube IFrame API for custom in-site controls
     const ytScript = document.createElement("script");
     ytScript.src = "https://www.youtube.com/iframe_api";
     document.head.appendChild(ytScript);
 
-    // Block right-click across the entire page for students
     document.addEventListener("contextmenu", (e) => {
-      if (!isAdmin) {
-        e.preventDefault();
-        e.stopPropagation();
-        return false;
-      }
+      if (!isAdmin) { e.preventDefault(); e.stopPropagation(); return false; }
     }, true);
 
     document.addEventListener("auxclick", (e) => {
-      if (!isAdmin) {
-        e.preventDefault();
-        e.stopPropagation();
-        return false;
-      }
+      if (!isAdmin) { e.preventDefault(); e.stopPropagation(); return false; }
     }, true);
 
     document.addEventListener("click", (e) => {
       if (!isAdmin && (e.ctrlKey || e.metaKey || e.shiftKey)) {
         const link = e.target.closest("a");
-        if (link && !link.closest("#pending-access-box")) {
-          e.preventDefault();
-          e.stopPropagation();
-        }
+        if (link && !link.closest("#pending-access-box")) { e.preventDefault(); e.stopPropagation(); }
       }
     }, true);
 
@@ -630,11 +537,9 @@
     window.downloadPdfSafe = async function(lessonId, btnEl) {
       const lesson = allLessons.find(l => l.id === lessonId);
       if (!lesson || !lesson.pdf_url) return;
-
       const originalText = btnEl.textContent;
       btnEl.disabled = true;
       btnEl.textContent = "Downloading...";
-
       try {
         const res = await fetch(lesson.pdf_url);
         const blob = await res.blob();
@@ -704,9 +609,7 @@
             if (slider && dur > 0 && document.activeElement !== slider) {
               slider.value = Math.round((cur / dur) * 100);
             }
-            if (label) {
-              label.textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
-            }
+            if (label) label.textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
           });
         }, 500);
       }
@@ -716,11 +619,8 @@
       if (boxId) activeBoxId = boxId;
       const p = ytPlayers[domId];
       if (!p || typeof p.getPlayerState !== "function") return;
-      if (p.getPlayerState() === window.YT.PlayerState.PLAYING) {
-        p.pauseVideo();
-      } else {
-        p.playVideo();
-      }
+      if (p.getPlayerState() === window.YT.PlayerState.PLAYING) p.pauseVideo();
+      else p.playVideo();
     };
 
     window.skipVideo = function(domId, delta, boxId) {
@@ -742,16 +642,11 @@
       activeBoxId = boxId;
       const box = document.getElementById(boxId);
       if (!box) return;
-
       const isNativeFs = document.fullscreenElement || document.webkitFullscreenElement;
       const isPseudoFs = box.classList.contains("pseudo-fullscreen");
-
       if (!isNativeFs && !isPseudoFs) {
         if (box.requestFullscreen) {
-          box.requestFullscreen().catch(() => {
-            box.classList.add("pseudo-fullscreen");
-            syncFullscreenButtons();
-          });
+          box.requestFullscreen().catch(() => { box.classList.add("pseudo-fullscreen"); syncFullscreenButtons(); });
         } else if (box.webkitRequestFullscreen) {
           box.webkitRequestFullscreen();
         } else {
@@ -760,11 +655,8 @@
         }
       } else {
         box.classList.remove("pseudo-fullscreen");
-        if (document.exitFullscreen && document.fullscreenElement) {
-          document.exitFullscreen();
-        } else if (document.webkitExitFullscreen && document.webkitFullscreenElement) {
-          document.webkitExitFullscreen();
-        }
+        if (document.exitFullscreen && document.fullscreenElement) document.exitFullscreen();
+        else if (document.webkitExitFullscreen && document.webkitFullscreenElement) document.webkitExitFullscreen();
         syncFullscreenButtons();
       }
     };
@@ -783,24 +675,18 @@
     }
 
     sb.auth.onAuthStateChange((event) => {
-      if (event === "PASSWORD_RECOVERY") {
-        isRecoveryMode = true;
-        showRecoveryScreen();
-      }
+      if (event === "PASSWORD_RECOVERY") { isRecoveryMode = true; showRecoveryScreen(); }
     });
 
     async function checkSession() {
-      if (isRecoveryMode) {
-        showRecoveryScreen();
-        return;
-      }
-
+      if (isRecoveryMode) { showRecoveryScreen(); return; }
       const { data: { session } } = await sb.auth.getSession();
       const adminPanel = document.getElementById("admin-panel");
       const filterBar = document.getElementById("filter-bar");
       const studentBadge = document.getElementById("student-level-badge");
       const pendingBox = document.getElementById("pending-access-box");
       const librarySection = document.getElementById("library-section");
+      const copyManimBtn = document.getElementById("copyManimBtn");
 
       document.getElementById("recovery-section").classList.add("hidden");
 
@@ -816,18 +702,17 @@
           librarySection.classList.remove("hidden");
           adminPanel.classList.remove("hidden");
           filterBar.classList.remove("hidden");
+          copyManimBtn.classList.remove("hidden");
           studentBadge.classList.add("hidden");
           currentFilter = "All";
           loadLessons();
         } else {
           adminPanel.classList.add("hidden");
           filterBar.classList.add("hidden");
+          copyManimBtn.classList.add("hidden");
 
           const { data: profile, error: profileError } = await sb
-            .from("profiles")
-            .select("level")
-            .eq("id", session.user.id)
-            .maybeSingle();
+            .from("profiles").select("level").eq("id", session.user.id).maybeSingle();
 
           const assignedLevel = !profileError && profile?.level ? profile.level.trim() : "";
 
@@ -841,13 +726,9 @@
             studentBadge.textContent = `Enrolled Class: ${assignedLevel}`;
             studentBadge.classList.remove("hidden");
             const aiLevelEl = document.getElementById("aiLevelSelect");
-            if (assignedLevel.includes("Additional-Maths")) {
-              aiLevelEl.value = "O-Level / IGCSE Additional Maths";
-            } else if (assignedLevel.includes("AS-Level") || assignedLevel.includes("A-Level")) {
-              aiLevelEl.value = "A-Level Pure & Further Maths";
-            } else {
-              aiLevelEl.value = "Form 3 - O-Level / IGCSE Maths";
-            }
+            if (assignedLevel.includes("Additional-Maths")) aiLevelEl.value = "O-Level / IGCSE Additional Maths";
+            else if (assignedLevel.includes("AS-Level") || assignedLevel.includes("A-Level")) aiLevelEl.value = "A-Level Pure & Further Maths";
+            else aiLevelEl.value = "Form 3 - O-Level / IGCSE Maths";
             currentFilter = "All";
             loadLessons();
           }
@@ -870,111 +751,59 @@
       const email = document.getElementById("email").value.trim();
       const password = document.getElementById("password").value;
       const errEl = document.getElementById("login-error");
-
-      if (!email || !password) {
-        errEl.style.color = "#b91c1c";
-        errEl.textContent = "Please enter both email and password.";
-        return;
-      }
-
+      if (!email || !password) { errEl.style.color = "#b91c1c"; errEl.textContent = "Please enter both email and password."; return; }
       setAuthButtonsDisabled(true);
       errEl.style.color = "#101d42";
       errEl.textContent = "Signing in...";
-
       try {
         const { error } = await sb.auth.signInWithPassword({ email, password });
-        if (error) {
-          errEl.style.color = "#b91c1c";
-          errEl.textContent = error.message;
-        } else {
-          errEl.textContent = "";
-          await checkSession();
-        }
+        if (error) { errEl.style.color = "#b91c1c"; errEl.textContent = error.message; }
+        else { errEl.textContent = ""; await checkSession(); }
       } catch (err) {
-        errEl.style.color = "#b91c1c";
-        errEl.textContent = "Error: " + err.message;
-      } finally {
-        setAuthButtonsDisabled(false);
-      }
+        errEl.style.color = "#b91c1c"; errEl.textContent = "Error: " + err.message;
+      } finally { setAuthButtonsDisabled(false); }
     }
 
     document.getElementById("signup-btn").addEventListener("click", async () => {
       const email = document.getElementById("email").value.trim();
       const password = document.getElementById("password").value;
       const errEl = document.getElementById("login-error");
-
       if (!email || password.length < 6) {
         errEl.style.color = "#b91c1c";
         errEl.textContent = "Enter your email and a password (at least 6 characters) to register.";
         return;
       }
-
       setAuthButtonsDisabled(true);
       errEl.style.color = "#101d42";
       errEl.textContent = "Creating account...";
-
       try {
         const redirectUrl = window.location.origin + window.location.pathname;
-        const { data, error } = await sb.auth.signUp({
-          email,
-          password,
-          options: { emailRedirectTo: redirectUrl }
-        });
-
-        if (error) {
-          errEl.style.color = "#b91c1c";
-          errEl.textContent = error.message;
-        } else if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
-          errEl.style.color = "#b91c1c";
-          errEl.textContent = "This email is already registered. Click Sign In or First-time login / forgot password.";
-        } else if (data.session) {
-          errEl.textContent = "";
-          await checkSession();
-        } else {
-          errEl.style.color = "#15803d";
-          errEl.textContent = "Registered! Check your email to confirm, then sign in and contact Mr Niharsh for your access.";
-        }
+        const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: redirectUrl } });
+        if (error) { errEl.style.color = "#b91c1c"; errEl.textContent = error.message; }
+        else if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+          errEl.style.color = "#b91c1c"; errEl.textContent = "This email is already registered. Click Sign In or First-time login / forgot password.";
+        } else if (data.session) { errEl.textContent = ""; await checkSession(); }
+        else { errEl.style.color = "#15803d"; errEl.textContent = "Registered! Check your email to confirm, then sign in and contact Mr Niharsh for your access."; }
       } catch (err) {
-        errEl.style.color = "#b91c1c";
-        errEl.textContent = "Error: " + err.message;
-      } finally {
-        setAuthButtonsDisabled(false);
-      }
+        errEl.style.color = "#b91c1c"; errEl.textContent = "Error: " + err.message;
+      } finally { setAuthButtonsDisabled(false); }
     });
 
     document.getElementById("forgot-btn").addEventListener("click", async () => {
       const email = document.getElementById("email").value.trim();
       const errEl = document.getElementById("login-error");
-
-      if (!email) {
-        errEl.style.color = "#b91c1c";
-        errEl.textContent = "Type your enrolled email above first, then click the link.";
-        return;
-      }
-
+      if (!email) { errEl.style.color = "#b91c1c"; errEl.textContent = "Type your enrolled email above first, then click the link."; return; }
       setAuthButtonsDisabled(true);
       errEl.style.color = "#101d42";
       errEl.textContent = "Sending password link...";
-
       try {
         const redirectUrl = window.location.origin + window.location.pathname;
-        const { error } = await sb.auth.resetPasswordForEmail(email, {
-          redirectTo: redirectUrl
-        });
-
-        if (error) {
-          errEl.style.color = "#b91c1c";
-          errEl.textContent = error.message;
-        } else {
-          errEl.style.color = "#15803d";
-          errEl.textContent = "Check your inbox! Click the link sent to your email to set your password.";
-        }
+        const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: redirectUrl });
+        if (error) { errEl.style.color = "#b91c1c"; errEl.textContent = error.message; }
+        else { errEl.style.color = "#15803d"; errEl.textContent = "Check your inbox! Click the link sent to your email to set your password."; }
       } catch (err) {
-        errEl.style.color = "#b91c1c";
-        errEl.textContent = "Error: " + err.message;
-      } finally {
-        setAuthButtonsDisabled(false);
-      }
+        errEl.style.color = "#b91c1c"; errEl.textContent = "Error: " + err.message;
+      } finally { setAuthButtonsDisabled(false); }
     });
 
     document.getElementById("save-password-btn").addEventListener("click", async () => {
@@ -982,49 +811,26 @@
       const confirmPassword = document.getElementById("confirm-password").value;
       const statusEl = document.getElementById("recovery-status");
       const saveBtn = document.getElementById("save-password-btn");
-
-      if (newPassword.length < 6) {
-        statusEl.style.color = "#b91c1c";
-        statusEl.textContent = "Password must be at least 6 characters.";
-        return;
-      }
-      if (newPassword !== confirmPassword) {
-        statusEl.style.color = "#b91c1c";
-        statusEl.textContent = "Passwords do not match.";
-        return;
-      }
-
+      if (newPassword.length < 6) { statusEl.style.color = "#b91c1c"; statusEl.textContent = "Password must be at least 6 characters."; return; }
+      if (newPassword !== confirmPassword) { statusEl.style.color = "#b91c1c"; statusEl.textContent = "Passwords do not match."; return; }
       saveBtn.disabled = true;
       statusEl.style.color = "#101d42";
       statusEl.textContent = "Saving password...";
-
       try {
         const { error } = await sb.auth.updateUser({ password: newPassword });
-        if (error) {
-          statusEl.style.color = "#b91c1c";
-          statusEl.textContent = error.message;
-        } else {
-          statusEl.style.color = "#15803d";
-          statusEl.textContent = "Password saved! Loading your portal...";
+        if (error) { statusEl.style.color = "#b91c1c"; statusEl.textContent = error.message; }
+        else {
+          statusEl.style.color = "#15803d"; statusEl.textContent = "Password saved! Loading your portal...";
           isRecoveryMode = false;
           window.history.replaceState({}, document.title, window.location.pathname);
           setTimeout(() => checkSession(), 800);
         }
-      } finally {
-        saveBtn.disabled = false;
-      }
+      } finally { saveBtn.disabled = false; }
     });
 
     document.getElementById("login-btn").addEventListener("click", handleLogin);
-    document.getElementById("password").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") handleLogin();
-    });
-
-    document.getElementById("logout-btn").addEventListener("click", async () => {
-      stopPortalVideo();
-      await sb.auth.signOut();
-      checkSession();
-    });
+    document.getElementById("password").addEventListener("keydown", (e) => { if (e.key === "Enter") handleLogin(); });
+    document.getElementById("logout-btn").addEventListener("click", async () => { stopPortalVideo(); await sb.auth.signOut(); checkSession(); });
 
     document.getElementById("upload-btn").addEventListener("click", async () => {
       const level = document.getElementById("lesson-level").value;
@@ -1034,12 +840,7 @@
       const statusEl = document.getElementById("upload-status");
       const uploadBtn = document.getElementById("upload-btn");
 
-      if (!title) {
-        statusEl.style.color = "#b91c1c";
-        statusEl.textContent = "Please enter a chapter title.";
-        return;
-      }
-
+      if (!title) { statusEl.style.color = "#b91c1c"; statusEl.textContent = "Please enter a chapter title."; return; }
       uploadBtn.disabled = true;
       statusEl.style.color = "#101d42";
       statusEl.textContent = "Uploading...";
@@ -1049,30 +850,20 @@
         if (pdfFile) {
           const fileName = `${Date.now()}_${pdfFile.name.replace(/\s+/g, "_")}`;
           const { error: uploadError } = await sb.storage.from("Worksheet").upload(fileName, pdfFile);
-          if (uploadError) {
-            statusEl.style.color = "#b91c1c";
-            statusEl.textContent = "PDF upload failed: " + uploadError.message;
-            return;
-          }
+          if (uploadError) { statusEl.style.color = "#b91c1c"; statusEl.textContent = "File upload failed: " + uploadError.message; return; }
           const { data } = sb.storage.from("Worksheet").getPublicUrl(fileName);
           pdf_url = data.publicUrl;
         }
-
         const { error: dbError } = await sb.from("lessons").insert([{ title, level, youtube_url, pdf_url }]);
-        if (dbError) {
-          statusEl.style.color = "#b91c1c";
-          statusEl.textContent = "Database error: " + dbError.message;
-        } else {
-          statusEl.style.color = "#15803d";
-          statusEl.textContent = "Published successfully!";
+        if (dbError) { statusEl.style.color = "#b91c1c"; statusEl.textContent = "Database error: " + dbError.message; }
+        else {
+          statusEl.style.color = "#15803d"; statusEl.textContent = "Published successfully!";
           document.getElementById("lesson-title").value = "";
           document.getElementById("lesson-youtube").value = "";
           document.getElementById("lesson-pdf").value = "";
           loadLessons();
         }
-      } finally {
-        uploadBtn.disabled = false;
-      }
+      } finally { uploadBtn.disabled = false; }
     });
 
     window.editVideoLink = async function(id) {
@@ -1080,11 +871,8 @@
       const newUrl = prompt("Paste new YouTube link (or leave empty to remove video):", lesson?.youtube_url || "");
       if (newUrl === null) return;
       const { error } = await sb.from("lessons").update({ youtube_url: newUrl.trim() }).eq("id", id);
-      if (error) {
-        alert("Update failed: " + error.message);
-      } else {
-        loadLessons();
-      }
+      if (error) alert("Update failed: " + error.message);
+      else loadLessons();
     };
 
     window.deleteLesson = async function(id) {
@@ -1092,43 +880,31 @@
       const lesson = allLessons.find(l => l.id === id);
       if (lesson?.pdf_url) {
         const fileName = decodeURIComponent(lesson.pdf_url.split("/Worksheet/")[1] || "");
-        if (fileName) {
-          await sb.storage.from("Worksheet").remove([fileName]);
-        }
+        if (fileName) await sb.storage.from("Worksheet").remove([fileName]);
       }
       const { error } = await sb.from("lessons").delete().eq("id", id);
-      if (error) {
-        alert("Delete failed: " + error.message);
-      } else {
-        loadLessons();
-      }
+      if (error) alert("Delete failed: " + error.message);
+      else loadLessons();
     };
 
     async function loadLessons() {
       const { data, error } = await sb.from("lessons").select("*").order("created_at", { ascending: false });
-      if (!error) {
-        allLessons = data;
-        renderLessons(currentFilter);
-      }
+      if (!error) { allLessons = data; renderLessons(currentFilter); }
     }
 
     function renderLessons(filterLevel) {
       currentFilter = filterLevel;
       ytPlayers = {};
       const grid = document.getElementById("lessons-grid");
-      const filtered = (!isAdmin || filterLevel === "All")
-        ? allLessons
-        : allLessons.filter(l => l.level === filterLevel);
+      const filtered = (!isAdmin || filterLevel === "All") ? allLessons : allLessons.filter(l => l.level === filterLevel);
 
-      if (filtered.length === 0) {
-        grid.innerHTML = "<p>No lessons uploaded for your class yet.</p>";
-        return;
-      }
+      if (filtered.length === 0) { grid.innerHTML = "<p>No lessons uploaded for your class yet.</p>"; return; }
       grid.innerHTML = filtered.map((l, idx) => {
         const videoId = extractVideoId(l.youtube_url);
         const embed = toLockedEmbedUrl(videoId);
         const domId = `yt-player-${l.id}`;
         const boxId = `player-box-${l.id}`;
+        const isMp4 = l.pdf_url && l.pdf_url.toLowerCase().endsWith(".mp4");
         if (idx === 0) activeBoxId = boxId;
         return `
           <div class="card protected-card">
@@ -1141,14 +917,9 @@
                        onclick="togglePlay('${domId}', '${boxId}')"
                        ondblclick="event.stopPropagation(); event.preventDefault(); togglePlayerFullscreen('${boxId}');">
                   </div>
-                  <iframe
-                    id="${domId}"
-                    data-yt-id="${videoId}"
-                    src="${embed}"
-                    sandbox="allow-scripts allow-same-origin allow-presentation"
-                    loading="lazy"
-                    allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture">
-                  </iframe>
+                  <iframe id="${domId}" data-yt-id="${videoId}" src="${embed}"
+                    sandbox="allow-scripts allow-same-origin allow-presentation" loading="lazy"
+                    allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"></iframe>
                 </div>
                 <div class="custom-controls">
                   <div class="ctrl-btn-row">
@@ -1164,8 +935,13 @@
                 </div>
               </div>
             ` : ""}
+            ${isMp4 ? `
+              <video controls controlsList="nodownload" style="width:100%; border-radius:8px; margin:10px 0; background:#000;">
+                <source src="${l.pdf_url}" type="video/mp4" />
+              </video>
+            ` : ""}
             <div class="card-actions">
-              ${l.pdf_url ? `<button type="button" class="btn-primary" style="border:none; cursor:pointer;" onclick="downloadPdfSafe(${l.id}, this)">Download PDF Notes</button>` : ""}
+              ${l.pdf_url && !isMp4 ? `<button type="button" class="btn-primary" style="border:none; cursor:pointer;" onclick="downloadPdfSafe(${l.id}, this)">Download PDF Notes</button>` : ""}
               ${isAdmin ? `
                 <button type="button" class="btn-edit" onclick="editVideoLink(${l.id})">Edit / Remove Link</button>
                 <button type="button" class="btn-delete" onclick="deleteLesson(${l.id})">Delete</button>
@@ -1174,7 +950,6 @@
           </div>
         `;
       }).join("");
-
       initCustomPlayers();
     }
 
@@ -1185,7 +960,7 @@
       renderLessons(e.target.dataset.level);
     });
 
-    // ---------- SMOOTH 60FPS & HIGH-DETAIL VISUAL AI TUTOR ----------
+    // ---------- SMOOTH 60FPS + ASYMPTOTES + MANIM VISUAL AI TUTOR ----------
 
     function renderPortalLatex(el) {
       if (window.renderMathInElement) {
@@ -1247,8 +1022,11 @@
 
       if (portalLesson.plot_type === "2d") {
         const traces = portalLesson.curves_2d.map(c => {
-          const totalN = 800; // High-resolution curve sampling
-          const visN = Math.max(2, Math.ceil(totalN * frac));
+          const isAsymptote = c.dash === "dot" || (c.label || "").toLowerCase().includes("asymptote");
+          // Render asymptote boundary lines in full immediately so curves visibly approach them
+          const effectiveFrac = isAsymptote ? 1.0 : frac;
+          const totalN = isAsymptote ? 60 : 800;
+          const visN = Math.max(2, Math.ceil(totalN * effectiveFrac));
           const step = (c.param_max - c.param_min) / (totalN - 1);
           const xs = [], ys = [];
           let prevY = null;
@@ -1263,18 +1041,14 @@
                 if (!Number.isFinite(y) || Math.abs(y) > 1e4) {
                   ys.push(null);
                   prevY = null;
-                } else if (prevY !== null && Math.abs(y - prevY) > 35 && Math.sign(y) !== Math.sign(prevY)) {
-                  // Break vertical asymptote jumps cleanly (e.g. tan(x), 1/(x-a))
+                } else if (!isAsymptote && prevY !== null && Math.abs(y - prevY) > 25 && Math.sign(y) !== Math.sign(prevY)) {
                   ys.push(null);
                   prevY = y;
                 } else {
                   ys.push(y);
                   prevY = y;
                 }
-              } catch {
-                ys.push(null);
-                prevY = null;
-              }
+              } catch { ys.push(null); prevY = null; }
             }
           } else if (c.mode === "parametric") {
             const fnX = new Function("t", ...keys, "return " + c.x_expr + ";");
@@ -1307,14 +1081,20 @@
             name: c.label,
             fill: c.fill_to_zero ? "tozeroy" : "none",
             fillcolor: c.fill_to_zero ? "rgba(79, 70, 229, 0.16)" : undefined,
-            line: { color: c.color, width: 3.2, dash: c.dash, shape: "spline", smoothing: 0.6 },
+            line: {
+              color: isAsymptote && !c.color ? "#ef4444" : c.color,
+              width: isAsymptote ? 2.4 : 3.2,
+              dash: isAsymptote ? "dash" : (c.dash || "solid"),
+              shape: c.dash === "solid" && !isAsymptote ? "spline" : "linear",
+              smoothing: 0.5
+            },
             hovertemplate: `<b>${c.label}</b><br>${portalLesson.x_label || "x"}: %{x:.3f}<br>${portalLesson.y_label || "y"}: %{y:.3f}<extra></extra>`
           };
         });
 
-        // Leading pen-tip marker while curve is animating
-        if (frac < 0.99 && traces.length > 0) {
-          const primary = traces[0];
+        // Leading pen-tip marker on primary non-asymptote curve
+        const primary = traces.find(t => t.line.dash === "solid");
+        if (frac < 0.99 && primary) {
           for (let j = primary.x.length - 1; j >= 0; j--) {
             if (primary.x[j] !== null && primary.y[j] !== null) {
               traces.push({
@@ -1329,8 +1109,7 @@
           }
         }
 
-        // Highlight key geometric points (stationary points, roots, intersections)
-        if (portalLesson.highlight_points?.length && frac >= 0.65) {
+        if (portalLesson.highlight_points?.length && frac >= 0.6) {
           traces.push({
             x: portalLesson.highlight_points.map(p => p.x),
             y: portalLesson.highlight_points.map(p => p.y),
@@ -1354,39 +1133,25 @@
           plot_bgcolor: "#fafaff",
           hovermode: "closest",
           xaxis: {
-            title: portalLesson.x_label,
-            zeroline: true,
-            zerolinecolor: "#64748b",
-            zerolinewidth: 1.5,
-            gridcolor: "#e2e8f0",
-            showspikes: true,
-            spikemode: "across",
-            spikesnap: "cursor",
-            spikecolor: "#94a3b8",
-            spikethickness: 1,
+            title: portalLesson.x_label, zeroline: true, zerolinecolor: "#64748b", zerolinewidth: 1.5,
+            gridcolor: "#e2e8f0", showspikes: true, spikemode: "across", spikesnap: "cursor",
+            spikecolor: "#94a3b8", spikethickness: 1,
             range: portalLesson.x_range.length === 2 ? portalLesson.x_range : undefined
           },
           yaxis: {
-            title: portalLesson.y_label,
-            zeroline: true,
-            zerolinecolor: "#64748b",
-            zerolinewidth: 1.5,
-            gridcolor: "#e2e8f0",
-            showspikes: true,
-            spikemode: "across",
-            spikesnap: "cursor",
-            spikecolor: "#94a3b8",
-            spikethickness: 1,
+            title: portalLesson.y_label, zeroline: true, zerolinecolor: "#64748b", zerolinewidth: 1.5,
+            gridcolor: "#e2e8f0", showspikes: true, spikemode: "across", spikesnap: "cursor",
+            spikecolor: "#94a3b8", spikethickness: 1,
             range: portalLesson.y_range.length === 2 ? portalLesson.y_range : undefined,
             scaleanchor: portalLesson.equal_aspect ? "x" : undefined
           },
-          legend: { orientation: "h", y: -0.18 },
-          margin: { t: 48, l: 54, r: 24, b: 60 }
+          legend: { orientation: "h", y: -0.2 },
+          margin: { t: 48, l: 54, r: 24, b: 64 }
         }, { responsive: true, displaylogo: false });
 
       } else if (portalLesson.plot_type === "3d" && portalLesson.surface_3d) {
         const s = portalLesson.surface_3d;
-        const N = 65; // High-density 65x65 3D mesh
+        const N = 65;
         const xG = [], yG = [];
         for (let i = 0; i < N; i++) {
           xG.push(s.x_min + (i * (s.x_max - s.x_min)) / (N - 1));
@@ -1398,30 +1163,10 @@
         }));
 
         const traces3D = [{
-          type: "surface",
-          x: xG,
-          y: yG,
-          z: zM,
-          colorscale: "Portland",
-          opacity: 0.94,
-          contours: {
-            z: { show: true, usecolormap: true, highlightcolor: "#ffffff", project: { z: true } }
-          },
+          type: "surface", x: xG, y: yG, z: zM, colorscale: "Portland", opacity: 0.94,
+          contours: { z: { show: true, usecolormap: true, highlightcolor: "#ffffff", project: { z: true } } },
           lighting: { ambient: 0.65, diffuse: 0.75, specular: 0.35, roughness: 0.45 }
         }];
-
-        if (portalLesson.highlight_points?.length) {
-          traces3D.push({
-            type: "scatter3d",
-            mode: "markers+text",
-            x: portalLesson.highlight_points.map(p => p.x),
-            y: portalLesson.highlight_points.map(p => p.y),
-            z: portalLesson.highlight_points.map(p => p.z ?? 0),
-            text: portalLesson.highlight_points.map(p => p.label),
-            textposition: "top center",
-            marker: { color: "#dc2626", size: 6 }
-          });
-        }
 
         Plotly.react("aiPlot", traces3D, {
           title: { text: portalLesson.plot_title, font: { size: 16, color: "#101d42" } },
@@ -1436,6 +1181,82 @@
       }
     }
 
+    function attachMatchingManimVideo(data) {
+      const dual = document.getElementById("aiVisualDual");
+      const manimBox = document.getElementById("aiManimBox");
+      const manimTitle = document.getElementById("aiManimTitle");
+      const playerWrap = document.getElementById("aiManimPlayerWrap");
+
+      const keywords = [
+        ...(data.topic_keywords || []),
+        data.topic_classification || "",
+        document.getElementById("aiQuestion").value || ""
+      ].map(s => s.toLowerCase());
+
+      // 1. Check uploaded lessons for a matching Manim MP4 or YouTube clip
+      let matchedLesson = allLessons.find(l => {
+        const title = (l.title || "").toLowerCase();
+        const isManimOrTopic = title.includes("manim") || (data.topic_keywords || []).some(kw => kw.length > 3 && title.includes(kw.toLowerCase()));
+        return isManimOrTopic && (l.pdf_url?.toLowerCase().endsWith(".mp4") || l.youtube_url);
+      });
+
+      // 2. Fallback to static MANIM_LIBRARY
+      let staticMatch = !matchedLesson ? MANIM_LIBRARY.find(m =>
+        m.keywords.some(k => keywords.some(q => q.includes(k)))
+      ) : null;
+
+      if (matchedLesson) {
+        dual.classList.add("has-manim");
+        manimBox.classList.remove("hidden");
+        manimTitle.textContent = matchedLesson.title;
+        if (matchedLesson.pdf_url?.toLowerCase().endsWith(".mp4")) {
+          playerWrap.innerHTML = `<video controls controlsList="nodownload" autoplay muted loop playsinline><source src="${matchedLesson.pdf_url}" type="video/mp4" /></video>`;
+        } else {
+          const vidId = extractVideoId(matchedLesson.youtube_url);
+          playerWrap.innerHTML = `<div class="video-wrap" style="margin-top:10px;border-radius:8px;overflow:hidden;"><iframe src="${toLockedEmbedUrl(vidId)}" style="pointer-events:auto;" allow="autoplay; encrypted-media"></iframe></div>`;
+        }
+      } else if (staticMatch) {
+        dual.classList.add("has-manim");
+        manimBox.classList.remove("hidden");
+        manimTitle.textContent = staticMatch.title;
+        playerWrap.innerHTML = `<video controls controlsList="nodownload" autoplay muted loop playsinline><source src="${staticMatch.mp4Url}" type="video/mp4" /></video>`;
+      } else {
+        dual.classList.remove("has-manim");
+        manimBox.classList.add("hidden");
+        playerWrap.innerHTML = "";
+      }
+    }
+
+    window.copyManimScript = function() {
+      if (!portalLesson) return;
+      const title = (portalLesson.plot_title || "Math Lesson").replace(/"/g, "'");
+      const scenes = portalLesson.video_scenes || [];
+      const pyLines = [
+        "from manim import *",
+        "",
+        "class NiharshLesson(Scene):",
+        "    def construct(self):",
+        "        self.camera.background_color = '#0b132b'",
+        `        title = Text("${title}", font_size=34, color=PURPLE_B).to_edge(UP)`,
+        "        self.play(Write(title))",
+        "        prev_eq = None"
+      ];
+      scenes.forEach((sc, i) => {
+        const cleanTex = (sc.board_latex || "").replace(/\$\$/g, "").replace(/\\/g, "\\\\").replace(/"/g, "'").trim();
+        if (cleanTex) {
+          pyLines.push(`        eq_${i} = MathTex(r"${cleanTex}", font_size=40)`);
+          pyLines.push(`        self.play(ReplacementTransform(prev_eq, eq_${i}) if prev_eq else Write(eq_${i}))`);
+          pyLines.push("        self.wait(1.8)");
+          pyLines.push(`        prev_eq = eq_${i}`);
+        }
+      });
+      pyLines.push("        self.wait(2)");
+      navigator.clipboard.writeText(pyLines.join("\n"));
+      const btn = document.getElementById("copyManimBtn");
+      btn.textContent = "Copied Manim .py!";
+      setTimeout(() => { btn.textContent = "Copy Manim Python Script (.py)"; }, 2500);
+    };
+
     window.resetPortalSliders = function() {
       if (!portalLesson?.sliders?.length) return;
       portalLesson.sliders.forEach(sl => {
@@ -1449,14 +1270,9 @@
     };
 
     function highlightSceneUI(sceneIdx, totalScenes) {
-      document.querySelectorAll(".scene-pill").forEach((pill, i) => {
-        pill.classList.toggle("active", i === sceneIdx);
-      });
+      document.querySelectorAll(".scene-pill").forEach((pill, i) => pill.classList.toggle("active", i === sceneIdx));
       const fill = document.getElementById("aiProgressFill");
-      if (fill && totalScenes > 0) {
-        fill.style.width = `${Math.round(((sceneIdx + 1) / totalScenes) * 100)}%`;
-      }
-      // Highlight corresponding step in written derivation
+      if (fill && totalScenes > 0) fill.style.width = `${Math.round(((sceneIdx + 1) / totalScenes) * 100)}%`;
       const steps = document.querySelectorAll("#aiStepsList .ai-step-item");
       steps.forEach((li, i) => {
         const mappedIdx = Math.min(steps.length - 1, Math.floor((sceneIdx / Math.max(1, totalScenes)) * steps.length));
@@ -1466,10 +1282,7 @@
 
     window.stopPortalVideo = function() {
       portalVideoPlaying = false;
-      if (animFrameId) {
-        cancelAnimationFrame(animFrameId);
-        animFrameId = null;
-      }
+      if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; }
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     };
 
@@ -1488,7 +1301,6 @@
         const scene = scenes[i];
         highlightSceneUI(i, scenes.length);
 
-        // Smooth board fade-slide transition
         board.classList.add("board-transition");
         await new Promise(r => setTimeout(r, 140));
         board.innerHTML = scene.board_latex;
@@ -1496,16 +1308,10 @@
         renderPortalLatex(board);
         board.classList.remove("board-transition");
 
-        // Smoothly glide the 2D curve to this scene's target fraction
-        if (portalLesson.plot_type === "2d") {
-          animateCurveTo(scene.curve_fraction, 1100);
-        }
+        if (portalLesson.plot_type === "2d") animateCurveTo(scene.curve_fraction, 1100);
 
         await new Promise(resolve => {
-          if (!("speechSynthesis" in window)) {
-            setTimeout(resolve, 2600);
-            return;
-          }
+          if (!("speechSynthesis" in window)) { setTimeout(resolve, 2600); return; }
           const u = new SpeechSynthesisUtterance(scene.narration);
           u.rate = 1.02;
           u.onend = resolve;
@@ -1515,10 +1321,7 @@
       }
 
       portalVideoPlaying = false;
-      if (portalLesson.plot_type === "2d") {
-        currentCurveFraction = 1.0;
-        drawPortalPlot(1.0);
-      }
+      if (portalLesson.plot_type === "2d") { currentCurveFraction = 1.0; drawPortalPlot(1.0); }
     };
 
     window.askPortalTutor = async function() {
@@ -1541,10 +1344,7 @@
         const { data: { session } } = await sb.auth.getSession();
         if (!session) throw new Error("Please sign in to your account first.");
 
-        const payload = {
-          question: question || "Solve the attached mathematics problem completely.",
-          level
-        };
+        const payload = { question: question || "Solve the attached mathematics problem completely.", level };
         if (imgFile) {
           const imgData = await portalFileToBase64(imgFile);
           payload.image_base64 = imgData.base64;
@@ -1553,10 +1353,7 @@
 
         const res = await fetch(EDGE_FUNCTION_URL, {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${session.access_token}`
-          },
+          headers: { "Content-Type": "application/json", "Authorization": `Bearer ${session.access_token}` },
           body: JSON.stringify(payload)
         });
 
@@ -1566,7 +1363,6 @@
         portalLesson = data;
         document.getElementById("aiTopicBadge").textContent = data.topic_classification;
 
-        // Build clickable scene pills
         const pillsBox = document.getElementById("aiScenePills");
         pillsBox.innerHTML = "";
         (data.video_scenes || []).forEach((_, idx) => {
@@ -1578,7 +1374,6 @@
           pillsBox.appendChild(pill);
         });
 
-        // Build step-by-step derivation list
         const stepsList = document.getElementById("aiStepsList");
         stepsList.innerHTML = "";
         data.explanation_steps.forEach(s => {
@@ -1600,6 +1395,9 @@
 
         outBox.style.display = "block";
         renderPortalLatex(outBox);
+
+        // Attach matching Manim animation video side-by-side if available
+        attachMatchingManimVideo(data);
 
         const plotCard = document.getElementById("aiPlotCard");
         const slidersBox = document.getElementById("aiSlidersContainer");

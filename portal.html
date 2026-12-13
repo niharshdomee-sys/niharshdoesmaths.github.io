@@ -1421,7 +1421,7 @@
       outBox.style.display = "none";
 
       const controller = new AbortController();
-      const requestTimeout = setTimeout(() => controller.abort(), 28000);
+      const requestTimeout = setTimeout(() => controller.abort(), 45000);
 
       try {
         let { data: { session } } = await sb.auth.getSession();

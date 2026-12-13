@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Student Portal | NiharshDoesMaths Academy</title>
   <link rel="stylesheet" href="style.css" />
-  <!-- Plotly & KaTeX for Interactive Visual AI Tutor -->
+  <!-- Plotly, KaTeX & html2pdf for Interactive Visual AI Tutor & Direct PDF Generator -->
   <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <!-- Supabase SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script>
@@ -211,7 +212,7 @@
       margin-top: 16px; border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; background: #0f172a;
     }
     .ai-code-header {
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
       padding: 8px 14px; background: #1e293b; color: #e2e8f0; font-size: 0.85rem; font-weight: 600;
     }
     .ai-code-pre {
@@ -343,14 +344,14 @@
         <span id="aiStudioTag" class="tag">24/7 Interactive AI Study Studio</span>
         <h2 id="aiStudioTitle" style="text-align:left; margin:8px 0 6px;">Visual & Video AI Maths Tutor</h2>
         <p id="aiStudioDesc" style="font-size:0.92rem; color:#4b5563; margin-bottom:16px;">
-          Ask any Form 3 to Upper 6 maths question or upload a photo of a past-paper problem for step-by-step KaTeX derivations, infinite pan/zoom interactive graphs, and animated parameter sweeps.
+          Ask any Form 3 to Upper maths question or upload a photo of a past-paper problem for step-by-step KaTeX derivations, infinite pan/zoom interactive graphs, and animated parameter sweeps.
         </p>
 
         <!-- ADMIN-ONLY PERSONAL WORKSPACE SWITCHER -->
         <div id="admin-workspace-bar" class="admin-workspace-bar hidden">
           <strong style="font-size:0.85rem; color:var(--navy-dark); margin-right:4px;">My AI Mode:</strong>
           <button type="button" class="ws-mode-btn active" data-mode="tutor" onclick="setWorkspaceMode('tutor')">Student Tutor</button>
-          <button type="button" class="ws-mode-btn" data-mode="worksheet" onclick="setWorkspaceMode('worksheet')">LaTeX Worksheet Builder</button>
+          <button type="button" class="ws-mode-btn" data-mode="worksheet" onclick="setWorkspaceMode('worksheet')">PDF Worksheet Generator</button>
           <button type="button" class="ws-mode-btn" data-mode="research" onclick="setWorkspaceMode('research')">Research & Python Copilot (Pro)</button>
           <button type="button" class="ws-mode-btn" data-mode="comms" onclick="setWorkspaceMode('comms')">Parent & Social Copy</button>
         </div>
@@ -360,7 +361,7 @@
           <select id="aiLevelSelect">
             <option value="Form 3 - O-Level / IGCSE Maths">Form 3 / O-Level / IGCSE Maths</option>
             <option value="O-Level / IGCSE Additional Maths">O-Level / IGCSE Additional Maths</option>
-            <option value="A-Level Pure & Further Maths" selected>Lower 6 / Upper 6 (AS & A-Level)</option>
+            <option value="A-Level Pure & Further Maths" selected>Lower  / Upper (AS & A-Level)</option>
           </select>
 
           <label for="aiImageInput" style="font-weight:600; color:var(--navy-dark);">Attach Image (Optional):</label>
@@ -417,11 +418,14 @@
             <ol id="aiStepsList" style="line-height:1.75; padding-left:20px;"></ol>
             <div id="aiFinalAnswer" class="ai-final-box"></div>
 
-            <!-- Copyable LaTeX / Python / Message Box (Personal Workspace) -->
+            <!-- Copyable Output & Direct PDF Download Box (Personal Workspace) -->
             <div id="aiCodeBox" class="ai-code-box" style="display:none;">
               <div class="ai-code-header">
-                <span id="aiCodeLabel">Generated Output (Ready to Copy)</span>
-                <button type="button" id="aiCopyCodeBtn" class="ctrl-btn" onclick="copyAiCodeOutput()">Copy Output</button>
+                <span id="aiCodeLabel">Generated Output</span>
+                <div style="display:flex; gap:8px;">
+                  <button type="button" id="aiDownloadPdfBtn" class="ctrl-btn" style="background:#6d28d9; display:none;" onclick="downloadWorksheetPdf()">Download PDF</button>
+                  <button type="button" id="aiCopyCodeBtn" class="ctrl-btn" onclick="copyAiCodeOutput()">Copy Text</button>
+                </div>
               </div>
               <pre id="aiCodeContent" class="ai-code-pre"></pre>
             </div>
@@ -492,20 +496,20 @@
       tutor: {
         tag: "24/7 Interactive AI Study Studio",
         title: "Visual & Video AI Maths Tutor",
-        desc: "Ask any Form 3 to Upper 6 maths question or upload a photo of a past-paper problem for step-by-step KaTeX derivations, infinite pan/zoom interactive graphs, and animated parameter sweeps.",
+        desc: "Ask any Form 3 to Upper maths question or upload a photo of a past-paper problem for step-by-step KaTeX derivations, infinite pan/zoom interactive graphs, and animated parameter sweeps.",
         placeholder: "e.g., Solve cos x = 0.5 for 0 <= x <= 2*pi, or sketch y = a*sin(b*x + c)...",
         btnText: "\u25B6 Solve & Play Visual Explanation",
         stepsHeading: "Step-by-Step Solution",
         codeLabel: "Generated Output"
       },
       worksheet: {
-        tag: "Personal Tool \u2022 TeXworks / MiKTeX Ready",
-        title: "LaTeX Worksheet & Mark Scheme Builder",
-        desc: "Generate a complete, compile-ready LaTeX worksheet with graded questions and worked solutions for your tuition classes.",
+        tag: "Personal Tool \u2022 Instant A4 PDF Download",
+        title: "Direct PDF Worksheet & Mark Scheme Generator",
+        desc: "Generate a branded NiharshDoesMaths Academy A4 PDF worksheet with graded questions and worked solutions on a separate page.",
         placeholder: "e.g., Create a 30-mark Form 5 Additional Maths worksheet on Differentiation (product, quotient, chain rule & stationary points) with full worked solutions...",
-        btnText: "Generate Compile-Ready LaTeX",
+        btnText: "Generate & Download PDF Worksheet",
         stepsHeading: "Worksheet Structure & Overview",
-        codeLabel: "Compile-Ready LaTeX Code (.tex)"
+        codeLabel: "Printable Worksheet Content"
       },
       research: {
         tag: "Personal Tool \u2022 Gemini 2.5 Pro Reasoning",
@@ -541,6 +545,7 @@
       document.getElementById("aiAskBtn").textContent = cfg.btnText;
       document.getElementById("aiStepsHeading").textContent = cfg.stepsHeading;
       document.getElementById("aiCodeLabel").textContent = cfg.codeLabel;
+      document.getElementById("aiDownloadPdfBtn").style.display = workspaceMode === "worksheet" ? "inline-block" : "none";
     };
 
     window.copyAiCodeOutput = async function() {
@@ -550,9 +555,90 @@
       try {
         await navigator.clipboard.writeText(codeText);
         copyBtn.textContent = "Copied!";
-        setTimeout(() => { copyBtn.textContent = "Copy Output"; }, 1800);
+        setTimeout(() => { copyBtn.textContent = "Copy Text"; }, 1800);
       } catch {
         alert("Could not copy automatically. Please select and copy the text manually.");
+      }
+    };
+
+    window.downloadWorksheetPdf = async function() {
+      const rawText = document.getElementById("aiCodeContent").textContent;
+      const pdfBtn = document.getElementById("aiDownloadPdfBtn");
+      if (!rawText || !window.html2pdf) {
+        alert("PDF engine is still loading. Please try again in a second.");
+        return;
+      }
+
+      const origLabel = pdfBtn.textContent;
+      pdfBtn.disabled = true;
+      pdfBtn.textContent = "Building PDF...";
+
+      try {
+        const levelTitle = document.getElementById("aiLevelSelect").value || "Mathematics";
+        const topicTitle = document.getElementById("aiTopicBadge").textContent || "Worksheet";
+
+        const htmlBody = rawText
+          .split("\n")
+          .map(line => {
+            const trimmed = line.trim();
+            if (!trimmed) return "<div style='height:8px;'></div>";
+            if (/^##\s+.*solution/i.test(trimmed)) {
+              return `<div style="page-break-before: always;"></div><h2 style="color:#101d42; border-bottom:2px solid #6d28d9; padding-bottom:4px; margin-top:0;">${trimmed.replace(/^##\s+/, "")}</h2>`;
+            }
+            if (trimmed.startsWith("## ")) {
+              return `<h2 style="color:#101d42; border-bottom:2px solid #6d28d9; padding-bottom:4px; margin-top:18px;">${trimmed.slice(3)}</h2>`;
+            }
+            if (trimmed.startsWith("### ")) {
+              return `<h3 style="color:#1e293b; margin-top:14px;">${trimmed.slice(4)}</h3>`;
+            }
+            const bolded = trimmed.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+            return `<p style="margin:6px 0; line-height:1.6;">${bolded}</p>`;
+          })
+          .join("");
+
+        const container = document.createElement("div");
+        container.style.cssText = "width:740px; padding:28px 34px; background:#ffffff; color:#0f172a; font-family:Georgia, 'Times New Roman', serif; font-size:13.5px;";
+        container.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2.5px solid #101d42; padding-bottom:12px; margin-bottom:18px;">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <img src="logo.png" alt="Logo" style="width:42px; height:42px; object-fit:contain;" onerror="this.style.display='none'" />
+              <div>
+                <div style="font-size:18px; font-weight:700; color:#101d42; letter-spacing:0.5px;">NIHARSHDOESMATHS ACADEMY</div>
+                <div style="font-size:12px; color:#475569; margin-top:2px;">${levelTitle} • ${topicTitle}</div>
+              </div>
+            </div>
+            <div style="text-align:right; font-size:11.5px; color:#334155;">
+              <div><strong>Name:</strong> ________________________</div>
+              <div style="margin-top:4px;"><strong>Date:</strong> _________________________</div>
+            </div>
+          </div>
+          <div id="pdf-math-body">${htmlBody}</div>
+        `;
+
+        document.body.appendChild(container);
+        renderPortalLatex(container);
+
+        await new Promise(r => setTimeout(r, 300));
+
+        const safeName = topicTitle.replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "_") || "NiharshDoesMaths_Worksheet";
+        await html2pdf()
+          .set({
+            margin: [10, 10, 12, 10],
+            filename: `${safeName}.pdf`,
+            image: { type: "jpeg", quality: 0.98 },
+            html2canvas: { scale: 2, useCORS: true },
+            jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+            pagebreak: { mode: ["css", "legacy"] }
+          })
+          .from(container)
+          .save();
+
+        container.remove();
+      } catch (err) {
+        alert("PDF generation failed: " + err.message);
+      } finally {
+        pdfBtn.disabled = false;
+        pdfBtn.textContent = origLabel;
       }
     };
 
@@ -1631,12 +1717,15 @@
 
         const codeBox = document.getElementById("aiCodeBox");
         const codePre = document.getElementById("aiCodeContent");
+        const pdfBtn = document.getElementById("aiDownloadPdfBtn");
         if (data.code_or_latex_output && data.code_or_latex_output.trim()) {
           codeBox.style.display = "block";
           codePre.textContent = data.code_or_latex_output.trim();
+          pdfBtn.style.display = workspaceMode === "worksheet" ? "inline-block" : "none";
         } else {
           codeBox.style.display = "none";
           codePre.textContent = "";
+          pdfBtn.style.display = "none";
         }
 
         const pitfallsBox = document.getElementById("aiPitfallsBox");
@@ -1650,6 +1739,10 @@
 
         outBox.style.display = "block";
         renderPortalLatex(outBox);
+
+        if (workspaceMode === "worksheet" && data.code_or_latex_output?.trim()) {
+          setTimeout(() => downloadWorksheetPdf(), 350);
+        }
 
         const plotCard = document.getElementById("aiPlotCard");
         const slidersBox = document.getElementById("aiSlidersContainer");

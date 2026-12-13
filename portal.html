@@ -380,7 +380,7 @@
             <!-- Left: Interactive Plotly Graph -->
             <div id="aiPlotCard" style="border:1px solid var(--border-soft); border-radius:12px; padding:16px; background:#fff;">
               <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-                <span style="font-size:0.84rem; font-weight:600; color:#4b5563;">Drag canvas to pan infinitely • Scroll wheel to zoom • Hover for gradient</span>
+                <span style="font-size:0.84rem; font-weight:600; color:#4b5563;">Drag canvas to pan infinitely • Scroll wheel to zoom • Hover for coordinates</span>
                 <div style="display:flex; gap:6px;">
                   <button type="button" class="btn-edit" onclick="resetPortalView()">Reset Zoom</button>
                   <button type="button" class="btn-edit" id="aiResetSlidersBtn" style="display:none;" onclick="resetPortalSliders()">Reset Parameters</button>
@@ -938,7 +938,7 @@
       renderLessons(e.target.dataset.level);
     });
 
-    // ---------- RESILIENT + INFINITE DOMAIN + SMOOTH VISUAL AI TUTOR ----------
+    // ---------- ZERO-ERROR + INFINITE DOMAIN + SMOOTH VISUAL AI TUTOR ----------
 
     function renderPortalLatex(el) {
       if (window.renderMathInElement) {
@@ -949,6 +949,33 @@
           ],
           throwOnError: false
         });
+      }
+    }
+
+    // Deterministic math expression sanitizer & compiler
+    function sanitizeMathExpr(expr) {
+      if (!expr || typeof expr !== "string") return "NaN";
+      let s = expr.trim();
+      s = s.replace(/\^/g, "**");
+      s = s.replace(/\bln\s*\(/g, "Math.log(");
+      const funcs = ["sin", "cos", "tan", "asin", "acos", "atan", "sinh", "cosh", "tanh", "sqrt", "abs", "exp", "log", "floor", "ceil"];
+      funcs.forEach(fn => {
+        const re = new RegExp(`(?<!Math\\.)\\b${fn}\\s*\\(`, "g");
+        s = s.replace(re, `Math.${fn}(`);
+      });
+      s = s.replace(/(?<!Math\.)\bpi\b/gi, "Math.PI");
+      s = s.replace(/(?<!Math\.)\be\b/g, "Math.E");
+      s = s.replace(/(\d)([a-zA-Z(])/g, "$1*$2");
+      s = s.replace(/(\))([a-zA-Z0-9(])/g, "$1*$2");
+      return s;
+    }
+
+    function compileSafeMathFn(args, expr) {
+      const clean = sanitizeMathExpr(expr);
+      try {
+        return new Function(...args, `"use strict"; return (${clean});`);
+      } catch {
+        return () => NaN;
       }
     }
 
@@ -1138,7 +1165,9 @@
         const extYMin = activeY[0] - ySpan * 0.35;
         const extYMax = activeY[1] + ySpan * 0.35;
 
-        const traces = portalLesson.curves_2d.map(c => {
+        let primaryCartesianFn = null;
+
+        const traces = (portalLesson.curves_2d || []).map(c => {
           const isAsymptote = c.dash === "dot" || (c.label || "").toLowerCase().includes("asymptote");
           const effectiveFrac = isAsymptote ? 1.0 : frac;
           const totalN = isAsymptote ? 40 : 1000;
@@ -1152,8 +1181,10 @@
           const step = (domainMax - domainMin) / (totalN - 1);
 
           if (c.mode === "cartesian") {
-            let fnY;
-            try { fnY = new Function("x", ...keys, "return " + c.y_expr + ";"); } catch { fnY = () => null; }
+            const fnY = compileSafeMathFn(["x", ...keys], c.y_expr);
+            if (!isAsymptote && !primaryCartesianFn && c.dash === "solid") {
+              primaryCartesianFn = fnY;
+            }
             for (let i = 0; i < visN; i++) {
               const x = domainMin + i * step;
               xs.push(x);
@@ -1172,11 +1203,8 @@
               } catch { ys.push(null); prevY = null; }
             }
           } else if (c.mode === "parametric") {
-            let fnX, fnY;
-            try {
-              fnX = new Function("t", ...keys, "return " + c.x_expr + ";");
-              fnY = new Function("t", ...keys, "return " + c.y_expr + ";");
-            } catch { fnX = () => null; fnY = () => null; }
+            const fnX = compileSafeMathFn(["t", ...keys], c.x_expr);
+            const fnY = compileSafeMathFn(["t", ...keys], c.y_expr);
             const pMin = isAsymptote ? Math.min(c.param_min, extYMin) : c.param_min;
             const pMax = isAsymptote ? Math.max(c.param_max, extYMax) : c.param_max;
             const pStep = (pMax - pMin) / (totalN - 1);
@@ -1190,8 +1218,7 @@
               } catch { xs.push(null); ys.push(null); }
             }
           } else if (c.mode === "polar") {
-            let fnR;
-            try { fnR = new Function("theta", ...keys, "return " + c.r_expr + ";"); } catch { fnR = () => null; }
+            const fnR = compileSafeMathFn(["theta", ...keys], c.r_expr);
             for (let i = 0; i < visN; i++) {
               const th = c.param_min + i * step;
               try {
@@ -1236,18 +1263,33 @@
           }
         }
 
-        if (portalLesson.highlight_points?.length && frac >= 0.6) {
+        // Cross-check highlight_points against primary Cartesian curve when sliders are at default
+        const isAtDefaultSliders = keys.every(k => portalSliders[k] === portalDefaultSliders[k]);
+        if (portalLesson.highlight_points?.length && frac >= 0.6 && isAtDefaultSliders) {
+          const verifiedPts = portalLesson.highlight_points.map(p => {
+            let yVal = p.y;
+            if (primaryCartesianFn && Number.isFinite(p.x)) {
+              try {
+                const evalY = primaryCartesianFn(p.x, ...vals);
+                if (Number.isFinite(evalY) && Math.abs(evalY - p.y) < 0.08) {
+                  yVal = Number(evalY.toFixed(6));
+                }
+              } catch {}
+            }
+            return { x: p.x, y: yVal, label: p.label };
+          });
+
           traces.push({
-            x: portalLesson.highlight_points.map(p => p.x),
-            y: portalLesson.highlight_points.map(p => p.y),
-            text: portalLesson.highlight_points.map(p => p.label),
+            x: verifiedPts.map(p => p.x),
+            y: verifiedPts.map(p => p.y),
+            text: verifiedPts.map(p => p.label),
             mode: "markers+text",
             textposition: "top center",
             textfont: { size: 12, color: "#101d42", family: "sans-serif" },
             name: "Key Points",
             marker: {
-              color: portalLesson.highlight_points.map((_, idx) => idx === activePointIndex ? "#7c3aed" : "#dc2626"),
-              size: portalLesson.highlight_points.map((_, idx) => idx === activePointIndex ? 14 : 10),
+              color: verifiedPts.map((_, idx) => idx === activePointIndex ? "#7c3aed" : "#dc2626"),
+              size: verifiedPts.map((_, idx) => idx === activePointIndex ? 14 : 10),
               line: { color: "#ffffff", width: 2 }
             },
             hovertemplate: "<b>%{text}</b><br>(%{x:.4f}, %{y:.4f})<extra></extra>"
@@ -1296,8 +1338,7 @@
           xG.push(s.x_min + (i * (s.x_max - s.x_min)) / (N - 1));
           yG.push(s.y_min + (i * (s.y_max - s.y_min)) / (N - 1));
         }
-        let fnZ;
-        try { fnZ = new Function("x", "y", ...keys, "return " + s.z_expr + ";"); } catch { fnZ = () => null; }
+        const fnZ = compileSafeMathFn(["x", "y", ...keys], s.z_expr);
         const zM = yG.map(y => xG.map(x => {
           try { const z = fnZ(x, y, ...vals); return Number.isFinite(z) ? z : null; } catch { return null; }
         }));
@@ -1449,7 +1490,6 @@
 
         if (portalLesson.plot_type === "2d") animateCurveTo(scene.curve_fraction, 1100);
 
-        // Voice narration with automatic watchdog fallback so stalled browser speech never freezes scenes
         await new Promise(resolve => {
           const fallbackMs = Math.max(3200, (scene.narration || "").length * 75);
           let done = false;
@@ -1469,9 +1509,7 @@
             u.onend = finish;
             u.onerror = finish;
             window.speechSynthesis.speak(u);
-          } catch {
-            // Rely on watchdog timer
-          }
+          } catch {}
         });
       }
 
@@ -1498,10 +1536,9 @@
       outBox.style.display = "none";
 
       const controller = new AbortController();
-      const requestTimeout = setTimeout(() => controller.abort(), 32000);
+      const requestTimeout = setTimeout(() => controller.abort(), 48000);
 
       try {
-        // Ensure fresh Supabase JWT token even if tab was idle for > 1 hour
         let { data: { session } } = await sb.auth.getSession();
         if (!session) throw new Error("Please sign in to your account first.");
         const nowSec = Math.floor(Date.now() / 1000);
@@ -1518,7 +1555,7 @@
           payload.image_mime_type = imgData.mimeType;
         }
 
-        btn.textContent = "Solving & Building Visuals...";
+        btn.textContent = "Verifying & Building Visuals...";
         const res = await fetch(EDGE_FUNCTION_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json", "Authorization": `Bearer ${session.access_token}` },
@@ -1615,7 +1652,7 @@
         playPortalVideo(0);
       } catch (err) {
         errEl.textContent = err.name === "AbortError"
-          ? "Request timed out (32s). Please check your internet connection and try again."
+          ? "Request timed out (48s). Please check your internet connection and try again."
           : "Error: " + err.message;
         errEl.style.display = "block";
       } finally {

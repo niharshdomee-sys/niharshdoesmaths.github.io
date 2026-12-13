@@ -147,7 +147,7 @@
     .whatsapp-btn { display: inline-block; line-height: 1.4; padding: 12px 20px; border-radius: 8px; text-decoration: none; }
     button:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    /* Enhanced Visual AI Tutor + Manim Side-by-Side Styles */
+    /* Visual AI Tutor Styles */
     .ai-tutor-card { margin-bottom: 36px; border: 2px solid var(--navy-dark); }
     .ai-controls-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
     .ai-controls-row select, .ai-controls-row input[type="file"] {
@@ -179,17 +179,6 @@
       padding: 4px 11px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
     }
     .scene-pill.active { background: #6d28d9; border-color: #c4b5fd; color: #fff; box-shadow: 0 0 10px rgba(139, 92, 246, 0.45); }
-
-    /* Dual Visual Grid: Interactive Graph + Manim Video Together */
-    .ai-visual-dual { display: grid; grid-template-columns: 1fr; gap: 18px; margin-bottom: 18px; }
-    .ai-visual-dual.has-manim { grid-template-columns: 1.2fr 0.8fr; }
-    @media (max-width: 860px) { .ai-visual-dual.has-manim { grid-template-columns: 1fr; } }
-
-    .manim-companion-card {
-      background: #0b132b; color: #fff; border-radius: 12px; padding: 14px;
-      display: flex; flex-direction: column; justify-content: space-between; border: 1px solid #312e81;
-    }
-    .manim-companion-card video { width: 100%; border-radius: 8px; background: #000; margin-top: 10px; }
 
     .ai-sliders-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -286,7 +275,7 @@
     <!-- ADMIN UPLOAD PANEL -->
     <div id="admin-panel" class="card hidden" style="margin-bottom: 32px; border: 2px solid var(--navy-dark);">
       <span class="tag">Tutor Admin Panel</span>
-      <h3>Upload New Chapter Video, Manim Clip & LaTeX PDF</h3>
+      <h3>Upload New Chapter Video & LaTeX PDF</h3>
       <div class="grid-3" style="margin-top:14px;">
         <div class="form-group">
           <label>Class Level</label>
@@ -304,17 +293,17 @@
           </select>
         </div>
         <div class="form-group">
-          <label>Chapter / Topic Title (Include keywords like "Asymptotes" or "Differentiation")</label>
-          <input type="text" id="lesson-title" placeholder="e.g., Rational Functions & Asymptotes (Manim)" />
+          <label>Chapter / Topic Title</label>
+          <input type="text" id="lesson-title" placeholder="e.g., Chapter 4: Quadratic Equations" />
         </div>
         <div class="form-group">
-          <label>Unlisted YouTube Link (Optional)</label>
+          <label>Unlisted YouTube Link</label>
           <input type="url" id="lesson-youtube" placeholder="https://youtu.be/..." />
         </div>
       </div>
       <div class="form-group">
-        <label>Compiled LaTeX PDF OR Rendered Manim MP4 Video</label>
-        <input type="file" id="lesson-pdf" accept="application/pdf,video/mp4" />
+        <label>Compiled LaTeX PDF Worksheet / Notes</label>
+        <input type="file" id="lesson-pdf" accept="application/pdf" />
       </div>
       <button type="button" id="upload-btn" class="btn-primary" style="border:none; cursor:pointer;">Publish to Student Portal</button>
       <p id="upload-status" class="status-msg"></p>
@@ -324,12 +313,12 @@
     <div id="library-section" class="hidden">
       <div id="student-level-badge" class="student-badge hidden"></div>
 
-      <!-- VISUAL & VIDEO AI MATHS TUTOR + MANIM VIDEO TOGETHER -->
+      <!-- VISUAL & VIDEO AI MATHS TUTOR -->
       <section id="ai-visual-tutor" class="card ai-tutor-card">
-        <span class="tag">24/7 Interactive AI & Manim Study Studio</span>
+        <span class="tag">24/7 Interactive AI Study Studio</span>
         <h2 style="text-align:left; margin:8px 0 6px;">Visual & Video AI Maths Tutor</h2>
         <p style="font-size:0.92rem; color:#4b5563; margin-bottom:16px;">
-          Ask any Form 3 to Upper maths question or upload a photo of a past-paper problem for step-by-step KaTeX derivations, infinite pan/zoom interactive graphs, animated parameter sweeps, and paired Manim clips.
+          Ask any Form 3 to Upper 6 maths question or upload a photo of a past-paper problem for step-by-step KaTeX derivations, infinite pan/zoom interactive graphs, and animated parameter sweeps.
         </p>
 
         <div class="ai-controls-row">
@@ -337,7 +326,7 @@
           <select id="aiLevelSelect">
             <option value="Form 3 - O-Level / IGCSE Maths">Form 3 / O-Level / IGCSE Maths</option>
             <option value="O-Level / IGCSE Additional Maths">O-Level / IGCSE Additional Maths</option>
-            <option value="A-Level Pure & Further Maths" selected>Lower / Upper (AS & A-Level)</option>
+            <option value="A-Level Pure & Further Maths" selected>Lower 6 / Upper 6 (AS & A-Level)</option>
           </select>
 
           <label for="aiImageInput" style="font-weight:600; color:var(--navy-dark);">Problem Image (Optional):</label>
@@ -349,9 +338,6 @@
         <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
           <button type="button" id="aiAskBtn" class="btn-primary" style="border:none; cursor:pointer;" onclick="askPortalTutor()">
             ▶ Solve & Play Visual Explanation
-          </button>
-          <button type="button" id="copyManimBtn" class="btn-edit hidden" onclick="copyManimScript()">
-            Copy Manim Python Script (.py)
           </button>
         </div>
 
@@ -375,30 +361,17 @@
             <div id="aiScenePills" class="ai-scene-pills"></div>
           </div>
 
-          <!-- Dual Side-by-Side Container: Interactive 2D/3D Graph + Paired Manim Video -->
-          <div id="aiVisualDual" class="ai-visual-dual">
-            <!-- Left: Interactive Plotly Graph -->
-            <div id="aiPlotCard" style="border:1px solid var(--border-soft); border-radius:12px; padding:16px; background:#fff;">
-              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-                <span style="font-size:0.84rem; font-weight:600; color:#4b5563;">Drag canvas to pan infinitely • Scroll wheel to zoom • Hover for coordinates</span>
-                <div style="display:flex; gap:6px;">
-                  <button type="button" class="btn-edit" onclick="resetPortalView()">Reset Zoom</button>
-                  <button type="button" class="btn-edit" id="aiResetSlidersBtn" style="display:none;" onclick="resetPortalSliders()">Reset Parameters</button>
-                </div>
+          <!-- Interactive 2D/3D Graph -->
+          <div id="aiPlotCard" style="border:1px solid var(--border-soft); border-radius:12px; padding:16px; background:#fff; margin-bottom:18px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <span style="font-size:0.84rem; font-weight:600; color:#4b5563;">Drag canvas to pan infinitely • Scroll wheel to zoom • Hover for coordinates</span>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn-edit" onclick="resetPortalView()">Reset Zoom</button>
+                <button type="button" class="btn-edit" id="aiResetSlidersBtn" style="display:none;" onclick="resetPortalSliders()">Reset Parameters</button>
               </div>
-              <div id="aiSlidersContainer" class="ai-sliders-grid" style="display:none;"></div>
-              <div id="aiPlot" style="width:100%; height:480px;"></div>
             </div>
-
-            <!-- Right: Paired Manim Animation Video -->
-            <div id="aiManimBox" class="manim-companion-card hidden">
-              <div>
-                <span class="tag" style="background:#6d28d9; color:#fff;">Manim Concept Animation</span>
-                <h4 id="aiManimTitle" style="margin:8px 0 4px; color:#f8fafc;">Related Manim Visual</h4>
-                <p style="font-size:0.82rem; color:#cbd5e1; margin:0;">Pre-rendered Manim animation matching this topic.</p>
-              </div>
-              <div id="aiManimPlayerWrap"></div>
-            </div>
+            <div id="aiSlidersContainer" class="ai-sliders-grid" style="display:none;"></div>
+            <div id="aiPlot" style="width:100%; height:480px;"></div>
           </div>
 
           <!-- Step-by-Step Solution -->
@@ -440,8 +413,6 @@
     const SUPABASE_ANON_KEY = "sb_publishable_z-BRb3n_l_EijybQac16vg_3uwiwRO_";
     const EDGE_FUNCTION_URL = "https://kaalqpnjlhfdheymlvpa.supabase.co/functions/v1/ask-visual";
     const ADMIN_EMAIL = "niharshdomee@gmail.com";
-
-    const MANIM_LIBRARY = [];
 
     const errBox = document.getElementById("login-error");
     if (!window.supabase) {
@@ -663,7 +634,6 @@
       const studentBadge = document.getElementById("student-level-badge");
       const pendingBox = document.getElementById("pending-access-box");
       const librarySection = document.getElementById("library-section");
-      const copyManimBtn = document.getElementById("copyManimBtn");
 
       document.getElementById("recovery-section").classList.add("hidden");
 
@@ -679,14 +649,12 @@
           librarySection.classList.remove("hidden");
           adminPanel.classList.remove("hidden");
           filterBar.classList.remove("hidden");
-          copyManimBtn.classList.remove("hidden");
           studentBadge.classList.add("hidden");
           currentFilter = "All";
           loadLessons();
         } else {
           adminPanel.classList.add("hidden");
           filterBar.classList.add("hidden");
-          copyManimBtn.classList.add("hidden");
 
           const { data: profile, error: profileError } = await sb
             .from("profiles").select("level").eq("id", session.user.id).maybeSingle();
@@ -882,7 +850,6 @@
         const embed = toLockedEmbedUrl(videoId);
         const domId = `yt-player-${l.id}`;
         const boxId = `player-box-${l.id}`;
-        const isMp4 = l.pdf_url && l.pdf_url.toLowerCase().endsWith(".mp4");
         if (idx === 0) activeBoxId = boxId;
         return `
           <div class="card protected-card">
@@ -913,13 +880,8 @@
                 </div>
               </div>
             ` : ""}
-            ${isMp4 ? `
-              <video controls controlsList="nodownload" style="width:100%; border-radius:8px; margin:10px 0; background:#000;">
-                <source src="${l.pdf_url}" type="video/mp4" />
-              </video>
-            ` : ""}
             <div class="card-actions">
-              ${l.pdf_url && !isMp4 ? `<button type="button" class="btn-primary" style="border:none; cursor:pointer;" onclick="downloadPdfSafe(${l.id}, this)">Download PDF Notes</button>` : ""}
+              ${l.pdf_url ? `<button type="button" class="btn-primary" style="border:none; cursor:pointer;" onclick="downloadPdfSafe(${l.id}, this)">Download PDF Notes</button>` : ""}
               ${isAdmin ? `
                 <button type="button" class="btn-edit" onclick="editVideoLink(${l.id})">Edit / Remove Link</button>
                 <button type="button" class="btn-delete" onclick="deleteLesson(${l.id})">Delete</button>
@@ -938,7 +900,7 @@
       renderLessons(e.target.dataset.level);
     });
 
-    // ---------- ZERO-ERROR + INFINITE DOMAIN + SMOOTH VISUAL AI TUTOR ----------
+    // ---------- FAST VISUAL AI TUTOR ----------
 
     function renderPortalLatex(el) {
       if (window.renderMathInElement) {
@@ -952,7 +914,6 @@
       }
     }
 
-    // Deterministic math expression sanitizer & compiler
     function sanitizeMathExpr(expr) {
       if (!expr || typeof expr !== "string") return "NaN";
       let s = expr.trim();
@@ -979,7 +940,6 @@
       }
     }
 
-    // Auto-compress large mobile photos (< 200KB) so Edge Function never stalls
     function compressAndEncodeImage(file, maxDim = 1280, quality = 0.82) {
       return new Promise((resolve, reject) => {
         const img = new Image();
@@ -1263,7 +1223,6 @@
           }
         }
 
-        // Cross-check highlight_points against primary Cartesian curve when sliders are at default
         const isAtDefaultSliders = keys.every(k => portalSliders[k] === portalDefaultSliders[k]);
         if (portalLesson.highlight_points?.length && frac >= 0.6 && isAtDefaultSliders) {
           const verifiedPts = portalLesson.highlight_points.map(p => {
@@ -1362,80 +1321,6 @@
       }
     }
 
-    function attachMatchingManimVideo(data) {
-      const dual = document.getElementById("aiVisualDual");
-      const manimBox = document.getElementById("aiManimBox");
-      const manimTitle = document.getElementById("aiManimTitle");
-      const playerWrap = document.getElementById("aiManimPlayerWrap");
-
-      const keywords = [
-        ...(data.topic_keywords || []),
-        data.topic_classification || "",
-        document.getElementById("aiQuestion").value || ""
-      ].map(s => s.toLowerCase());
-
-      let matchedLesson = allLessons.find(l => {
-        const title = (l.title || "").toLowerCase();
-        const isManimOrTopic = title.includes("manim") || (data.topic_keywords || []).some(kw => kw.length > 3 && title.includes(kw.toLowerCase()));
-        return isManimOrTopic && (l.pdf_url?.toLowerCase().endsWith(".mp4") || l.youtube_url);
-      });
-
-      let staticMatch = !matchedLesson ? MANIM_LIBRARY.find(m =>
-        m.keywords.some(k => keywords.some(q => q.includes(k)))
-      ) : null;
-
-      if (matchedLesson) {
-        dual.classList.add("has-manim");
-        manimBox.classList.remove("hidden");
-        manimTitle.textContent = matchedLesson.title;
-        if (matchedLesson.pdf_url?.toLowerCase().endsWith(".mp4")) {
-          playerWrap.innerHTML = `<video controls controlsList="nodownload" autoplay muted loop playsinline><source src="${matchedLesson.pdf_url}" type="video/mp4" /></video>`;
-        } else {
-          const vidId = extractVideoId(matchedLesson.youtube_url);
-          playerWrap.innerHTML = `<div class="video-wrap" style="margin-top:10px;border-radius:8px;overflow:hidden;"><iframe src="${toLockedEmbedUrl(vidId)}" style="pointer-events:auto;" allow="autoplay; encrypted-media"></iframe></div>`;
-        }
-      } else if (staticMatch) {
-        dual.classList.add("has-manim");
-        manimBox.classList.remove("hidden");
-        manimTitle.textContent = staticMatch.title;
-        playerWrap.innerHTML = `<video controls controlsList="nodownload" autoplay muted loop playsinline><source src="${staticMatch.mp4Url}" type="video/mp4" /></video>`;
-      } else {
-        dual.classList.remove("has-manim");
-        manimBox.classList.add("hidden");
-        playerWrap.innerHTML = "";
-      }
-    }
-
-    window.copyManimScript = function() {
-      if (!portalLesson) return;
-      const title = (portalLesson.plot_title || "Math Lesson").replace(/"/g, "'");
-      const scenes = portalLesson.video_scenes || [];
-      const pyLines = [
-        "from manim import *",
-        "",
-        "class NiharshLesson(Scene):",
-        "    def construct(self):",
-        "        self.camera.background_color = '#0b132b'",
-        `        title = Text("${title}", font_size=34, color=PURPLE_B).to_edge(UP)`,
-        "        self.play(Write(title))",
-        "        prev_eq = None"
-      ];
-      scenes.forEach((sc, i) => {
-        const cleanTex = (sc.board_latex || "").replace(/\$\$/g, "").replace(/\\/g, "\\\\").replace(/"/g, "'").trim();
-        if (cleanTex) {
-          pyLines.push(`        eq_${i} = MathTex(r"${cleanTex}", font_size=40)`);
-          pyLines.push(`        self.play(ReplacementTransform(prev_eq, eq_${i}) if prev_eq else Write(eq_${i}))`);
-          pyLines.push("        self.wait(1.8)");
-          pyLines.push(`        prev_eq = eq_${i}`);
-        }
-      });
-      pyLines.push("        self.wait(2)");
-      navigator.clipboard.writeText(pyLines.join("\n"));
-      const btn = document.getElementById("copyManimBtn");
-      btn.textContent = "Copied Manim .py!";
-      setTimeout(() => { btn.textContent = "Copy Manim Python Script (.py)"; }, 2500);
-    };
-
     window.resetPortalSliders = function() {
       stopSliderSweep();
       if (!portalLesson?.sliders?.length) return;
@@ -1531,12 +1416,12 @@
       stopSliderSweep();
       relayoutBound = false;
       btn.disabled = true;
-      btn.textContent = "Connecting to AI Tutor...";
+      btn.textContent = "Solving...";
       errEl.style.display = "none";
       outBox.style.display = "none";
 
       const controller = new AbortController();
-      const requestTimeout = setTimeout(() => controller.abort(), 48000);
+      const requestTimeout = setTimeout(() => controller.abort(), 28000);
 
       try {
         let { data: { session } } = await sb.auth.getSession();
@@ -1553,9 +1438,9 @@
           const imgData = await compressAndEncodeImage(imgFile);
           payload.image_base64 = imgData.base64;
           payload.image_mime_type = imgData.mimeType;
+          btn.textContent = "Solving...";
         }
 
-        btn.textContent = "Verifying & Building Visuals...";
         const res = await fetch(EDGE_FUNCTION_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json", "Authorization": `Bearer ${session.access_token}` },
@@ -1605,8 +1490,6 @@
         outBox.style.display = "block";
         renderPortalLatex(outBox);
 
-        attachMatchingManimVideo(data);
-
         const plotCard = document.getElementById("aiPlotCard");
         const slidersBox = document.getElementById("aiSlidersContainer");
         const resetBtn = document.getElementById("aiResetSlidersBtn");
@@ -1652,7 +1535,7 @@
         playPortalVideo(0);
       } catch (err) {
         errEl.textContent = err.name === "AbortError"
-          ? "Request timed out (48s). Please check your internet connection and try again."
+          ? "Request timed out. Please check your internet connection and try again."
           : "Error: " + err.message;
         errEl.style.display = "block";
       } finally {

@@ -167,6 +167,7 @@
       border: 1px solid rgba(196, 181, 253, 0.25); border-radius: 10px;
       font-size: 1.28rem; display: flex; align-items: center; justify-content: center;
       text-align: center; margin: 12px 0; transition: opacity 0.28s ease, transform 0.28s ease;
+      overflow-x: auto;
     }
     .ai-board-screen.board-transition { opacity: 0.15; transform: translateY(6px); }
     .ai-captions { font-size: 0.96rem; color: #e2e8f0; text-align: center; font-style: italic; min-height: 24px; }
@@ -197,7 +198,7 @@
 
     .ai-step-item { padding: 8px 12px; margin-bottom: 6px; border-radius: 8px; border-left: 3px solid transparent; transition: background 0.25s ease; }
     .ai-step-item.active-step { background: #f5f3ff; border-left-color: #6d28d9; }
-    .ai-final-box { margin-top: 14px; padding: 14px 18px; background: #f3e8ff; border-left: 4px solid #6d28d9; border-radius: 8px; }
+    .ai-final-box { margin-top: 14px; padding: 14px 18px; background: #f3e8ff; border-left: 4px solid #6d28d9; border-radius: 8px; overflow-x: auto; }
     .ai-pitfalls-box { margin-top: 12px; padding: 14px 18px; background: #fffbeb; border-left: 4px solid #f59e0b; border-radius: 8px; }
   </style>
 </head>
@@ -333,7 +334,7 @@
           <input type="file" id="aiImageInput" accept="image/*" />
         </div>
 
-        <textarea id="aiQuestion" class="ai-textarea" rows="3" placeholder="e.g., Sketch y = a*sin(b*x + c) and show how amplitude, frequency, and phase shift change the wave..."></textarea>
+        <textarea id="aiQuestion" class="ai-textarea" rows="3" placeholder="e.g., Solve cos x = 0.5 for 0 <= x <= 2*pi, or sketch y = a*sin(b*x + c)..."></textarea>
 
         <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
           <button type="button" id="aiAskBtn" class="btn-primary" style="border:none; cursor:pointer;" onclick="askPortalTutor()">
@@ -900,14 +901,28 @@
       renderLessons(e.target.dataset.level);
     });
 
-    // ---------- FAST VISUAL AI TUTOR ----------
+    // ---------- VISUAL AI TUTOR ----------
+
+    function ensureLatexDelimiters(text) {
+      if (!text || typeof text !== "string") return "";
+      const s = text.trim();
+      if (/(\$\$[\s\S]*?\$\$|\$[^$]+\$|\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\])/.test(s)) {
+        return s;
+      }
+      if (/\\(?:frac|sqrt|pi|theta|alpha|beta|gamma|sin|cos|tan|ln|log|int|sum|lim|infty|mathbb|left|right|quad|cdot|times|pm|le|ge|neq|approx)\b/.test(s)) {
+        return `$${s}$`;
+      }
+      return s;
+    }
 
     function renderPortalLatex(el) {
       if (window.renderMathInElement) {
         renderMathInElement(el, {
           delimiters: [
             { left: "$$", right: "$$", display: true },
-            { left: "$", right: "$", display: false }
+            { left: "$", right: "$", display: false },
+            { left: "\\(", right: "\\)", display: false },
+            { left: "\\[", right: "\\]", display: true }
           ],
           throwOnError: false
         });
@@ -1368,7 +1383,11 @@
 
         board.classList.add("board-transition");
         await new Promise(r => setTimeout(r, 140));
-        board.innerHTML = scene.board_latex;
+
+        const rawBoard = (scene.board_latex || "").trim();
+        board.innerHTML = rawBoard.startsWith("$$")
+          ? rawBoard
+          : `$$${rawBoard.replace(/^\$+|\$+$/g, "")}$$`;
         captions.textContent = scene.narration;
         renderPortalLatex(board);
         board.classList.remove("board-transition");
@@ -1473,16 +1492,17 @@
         data.explanation_steps.forEach(s => {
           const li = document.createElement("li");
           li.className = "ai-step-item";
-          li.textContent = s;
+          li.textContent = ensureLatexDelimiters(s);
           stepsList.appendChild(li);
         });
-        document.getElementById("aiFinalAnswer").innerHTML = "<strong>Final Answer:</strong> " + data.final_answer;
+        document.getElementById("aiFinalAnswer").innerHTML =
+          "<strong>Final Answer:</strong> " + ensureLatexDelimiters(data.final_answer);
 
         const pitfallsBox = document.getElementById("aiPitfallsBox");
         if (data.exam_pitfalls_and_notes?.length) {
           pitfallsBox.style.display = "block";
           pitfallsBox.innerHTML = "<strong>Exam Notes & Pitfalls:</strong><ul>" +
-            data.exam_pitfalls_and_notes.map(n => `<li>${n}</li>`).join("") + "</ul>";
+            data.exam_pitfalls_and_notes.map(n => `<li>${ensureLatexDelimiters(n)}</li>`).join("") + "</ul>";
         } else {
           pitfallsBox.style.display = "none";
         }

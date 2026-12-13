@@ -329,7 +329,7 @@
         <span class="tag">24/7 Interactive AI & Manim Study Studio</span>
         <h2 style="text-align:left; margin:8px 0 6px;">Visual & Video AI Maths Tutor</h2>
         <p style="font-size:0.92rem; color:#4b5563; margin-bottom:16px;">
-          Ask any Form 3 to Upper  maths question or upload a photo of a past-paper problem for step-by-step KaTeX derivations, infinite pan/zoom interactive graphs, animated parameter sweeps, and paired Manim clips.
+          Ask any Form 3 to Upper maths question or upload a photo of a past-paper problem for step-by-step KaTeX derivations, infinite pan/zoom interactive graphs, animated parameter sweeps, and paired Manim clips.
         </p>
 
         <div class="ai-controls-row">
@@ -337,7 +337,7 @@
           <select id="aiLevelSelect">
             <option value="Form 3 - O-Level / IGCSE Maths">Form 3 / O-Level / IGCSE Maths</option>
             <option value="O-Level / IGCSE Additional Maths">O-Level / IGCSE Additional Maths</option>
-            <option value="A-Level Pure & Further Maths" selected>Lower  / Upper  (AS & A-Level)</option>
+            <option value="A-Level Pure & Further Maths" selected>Lower / Upper (AS & A-Level)</option>
           </select>
 
           <label for="aiImageInput" style="font-weight:600; color:var(--navy-dark);">Problem Image (Optional):</label>
@@ -938,7 +938,7 @@
       renderLessons(e.target.dataset.level);
     });
 
-    // ---------- INFINITE DOMAIN + SMOOTH ZOOM + SWEEPING PARAMETERS ----------
+    // ---------- RESILIENT + INFINITE DOMAIN + SMOOTH VISUAL AI TUTOR ----------
 
     function renderPortalLatex(el) {
       if (window.renderMathInElement) {
@@ -952,12 +952,36 @@
       }
     }
 
-    function portalFileToBase64(file) {
+    // Auto-compress large mobile photos (< 200KB) so Edge Function never stalls
+    function compressAndEncodeImage(file, maxDim = 1280, quality = 0.82) {
       return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve({ base64: reader.result.split(",")[1], mimeType: file.type });
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            if (width > height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+          const dataUrl = canvas.toDataURL("image/jpeg", quality);
+          resolve({ base64: dataUrl.split(",")[1], mimeType: "image/jpeg" });
+        };
+        img.onerror = (err) => {
+          URL.revokeObjectURL(url);
+          reject(err);
+        };
+        img.src = url;
       });
     }
 
@@ -1024,7 +1048,7 @@
 
       let dir = 1;
       const span = sl.max_val - sl.min_val;
-      const speedPerSec = span / 3.8; // Full sweep across range in ~3.8 seconds
+      const speedPerSec = span / 3.8;
       let lastTime = performance.now();
 
       function sweepStep(now) {
@@ -1109,7 +1133,6 @@
         const activeY = viewportYRange || (portalLesson.y_range?.length === 2 ? portalLesson.y_range : [-10, 10]);
         const xSpan = Math.max(1e-4, activeX[1] - activeX[0]);
         const ySpan = Math.max(1e-4, activeY[1] - activeY[0]);
-        // Pad 25% beyond visible viewport so panning feels completely continuous
         const extXMin = activeX[0] - xSpan * 0.25;
         const extXMax = activeX[1] + xSpan * 0.25;
         const extYMin = activeY[0] - ySpan * 0.35;
@@ -1123,14 +1146,14 @@
           const xs = [], ys = [];
           let prevY = null;
 
-          // Extend unbounded Cartesian curves (like sin x, cos x, polynomials) across the active viewport
           const isBounded = Boolean(c.is_bounded_domain || c.fill_to_zero);
           const domainMin = (c.mode === "cartesian" && !isBounded) ? extXMin : c.param_min;
           const domainMax = (c.mode === "cartesian" && !isBounded) ? extXMax : c.param_max;
           const step = (domainMax - domainMin) / (totalN - 1);
 
           if (c.mode === "cartesian") {
-            const fnY = new Function("x", ...keys, "return " + c.y_expr + ";");
+            let fnY;
+            try { fnY = new Function("x", ...keys, "return " + c.y_expr + ";"); } catch { fnY = () => null; }
             for (let i = 0; i < visN; i++) {
               const x = domainMin + i * step;
               xs.push(x);
@@ -1149,8 +1172,11 @@
               } catch { ys.push(null); prevY = null; }
             }
           } else if (c.mode === "parametric") {
-            const fnX = new Function("t", ...keys, "return " + c.x_expr + ";");
-            const fnY = new Function("t", ...keys, "return " + c.y_expr + ";");
+            let fnX, fnY;
+            try {
+              fnX = new Function("t", ...keys, "return " + c.x_expr + ";");
+              fnY = new Function("t", ...keys, "return " + c.y_expr + ";");
+            } catch { fnX = () => null; fnY = () => null; }
             const pMin = isAsymptote ? Math.min(c.param_min, extYMin) : c.param_min;
             const pMax = isAsymptote ? Math.max(c.param_max, extYMax) : c.param_max;
             const pStep = (pMax - pMin) / (totalN - 1);
@@ -1164,7 +1190,8 @@
               } catch { xs.push(null); ys.push(null); }
             }
           } else if (c.mode === "polar") {
-            const fnR = new Function("theta", ...keys, "return " + c.r_expr + ";");
+            let fnR;
+            try { fnR = new Function("theta", ...keys, "return " + c.r_expr + ";"); } catch { fnR = () => null; }
             for (let i = 0; i < visN; i++) {
               const th = c.param_min + i * step;
               try {
@@ -1269,7 +1296,8 @@
           xG.push(s.x_min + (i * (s.x_max - s.x_min)) / (N - 1));
           yG.push(s.y_min + (i * (s.y_max - s.y_min)) / (N - 1));
         }
-        const fnZ = new Function("x", "y", ...keys, "return " + s.z_expr + ";");
+        let fnZ;
+        try { fnZ = new Function("x", "y", ...keys, "return " + s.z_expr + ";"); } catch { fnZ = () => null; }
         const zM = yG.map(y => xG.map(x => {
           try { const z = fnZ(x, y, ...vals); return Number.isFinite(z) ? z : null; } catch { return null; }
         }));
@@ -1421,13 +1449,29 @@
 
         if (portalLesson.plot_type === "2d") animateCurveTo(scene.curve_fraction, 1100);
 
+        // Voice narration with automatic watchdog fallback so stalled browser speech never freezes scenes
         await new Promise(resolve => {
-          if (!("speechSynthesis" in window)) { setTimeout(resolve, 2600); return; }
-          const u = new SpeechSynthesisUtterance(scene.narration);
-          u.rate = 1.02;
-          u.onend = resolve;
-          u.onerror = resolve;
-          window.speechSynthesis.speak(u);
+          const fallbackMs = Math.max(3200, (scene.narration || "").length * 75);
+          let done = false;
+          const finish = () => {
+            if (done) return;
+            done = true;
+            clearTimeout(watchdog);
+            resolve();
+          };
+          const watchdog = setTimeout(finish, fallbackMs);
+
+          if (!("speechSynthesis" in window)) return;
+          try {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(scene.narration);
+            u.rate = 1.02;
+            u.onend = finish;
+            u.onerror = finish;
+            window.speechSynthesis.speak(u);
+          } catch {
+            // Rely on watchdog timer
+          }
         });
       }
 
@@ -1449,24 +1493,36 @@
       stopSliderSweep();
       relayoutBound = false;
       btn.disabled = true;
-      btn.textContent = "Generating Interactive Lesson...";
+      btn.textContent = "Connecting to AI Tutor...";
       errEl.style.display = "none";
       outBox.style.display = "none";
 
+      const controller = new AbortController();
+      const requestTimeout = setTimeout(() => controller.abort(), 32000);
+
       try {
-        const { data: { session } } = await sb.auth.getSession();
+        // Ensure fresh Supabase JWT token even if tab was idle for > 1 hour
+        let { data: { session } } = await sb.auth.getSession();
         if (!session) throw new Error("Please sign in to your account first.");
+        const nowSec = Math.floor(Date.now() / 1000);
+        if (session.expires_at && session.expires_at - nowSec < 60) {
+          const refreshed = await sb.auth.refreshSession();
+          if (refreshed.data?.session) session = refreshed.data.session;
+        }
 
         const payload = { question: question || "Solve the attached mathematics problem completely.", level };
         if (imgFile) {
-          const imgData = await portalFileToBase64(imgFile);
+          btn.textContent = "Compressing Image...";
+          const imgData = await compressAndEncodeImage(imgFile);
           payload.image_base64 = imgData.base64;
           payload.image_mime_type = imgData.mimeType;
         }
 
+        btn.textContent = "Solving & Building Visuals...";
         const res = await fetch(EDGE_FUNCTION_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json", "Authorization": `Bearer ${session.access_token}` },
+          signal: controller.signal,
           body: JSON.stringify(payload)
         });
 
@@ -1558,9 +1614,12 @@
 
         playPortalVideo(0);
       } catch (err) {
-        errEl.textContent = "Error: " + err.message;
+        errEl.textContent = err.name === "AbortError"
+          ? "Request timed out (32s). Please check your internet connection and try again."
+          : "Error: " + err.message;
         errEl.style.display = "block";
       } finally {
+        clearTimeout(requestTimeout);
         btn.disabled = false;
         btn.textContent = "\u25B6 Solve & Play Visual Explanation";
       }

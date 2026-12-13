@@ -83,7 +83,6 @@
       z-index: 1;
       pointer-events: none !important;
     }
-    /* Full-frame click shield: single tap = Play/Pause, double tap = Full Screen */
     .full-glass-shield {
       position: absolute !important;
       inset: 0 !important;
@@ -94,7 +93,6 @@
       pointer-events: auto !important;
       cursor: pointer;
     }
-    /* Two-Row Custom Control Bar */
     .custom-controls {
       position: relative;
       z-index: 30;
@@ -123,14 +121,16 @@
       color: #fff;
       border: none;
       border-radius: 6px;
-      padding: 7px 6px;
+      padding: 7px 10px;
       font-weight: 600;
       font-size: 0.8rem;
       cursor: pointer;
       text-align: center;
       white-space: nowrap;
+      transition: background 0.18s ease, transform 0.12s ease;
     }
     .ctrl-btn:hover { background: rgba(255, 255, 255, 0.28); }
+    .ctrl-btn:active { transform: scale(0.97); }
     .ctrl-btn-fs {
       background: #6d28d9;
       color: #fff;
@@ -190,7 +190,7 @@
     }
     button:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    /* Visual AI Tutor Styles */
+    /* Enhanced Visual AI Tutor Styles */
     .ai-tutor-card {
       margin-bottom: 36px;
       border: 2px solid var(--navy-dark);
@@ -217,53 +217,127 @@
       font-size: 0.95rem;
       font-family: inherit;
       resize: vertical;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .ai-textarea:focus {
+      outline: none;
+      border-color: #6d28d9;
+      box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.14);
     }
     .ai-chalkboard {
-      background: #101d42;
+      background: linear-gradient(145deg, #0b132b 0%, #101d42 100%);
       color: #fff;
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 18px;
       margin-bottom: 18px;
+      box-shadow: 0 8px 24px rgba(11, 19, 43, 0.18);
     }
     .ai-board-screen {
-      min-height: 85px;
-      padding: 16px;
-      background: #0b132b;
-      border: 1px solid rgba(255,255,255,0.18);
-      border-radius: 8px;
-      font-size: 1.2rem;
+      min-height: 92px;
+      padding: 18px;
+      background: rgba(11, 19, 43, 0.85);
+      border: 1px solid rgba(196, 181, 253, 0.25);
+      border-radius: 10px;
+      font-size: 1.28rem;
       display: flex;
       align-items: center;
       justify-content: center;
       text-align: center;
       margin: 12px 0;
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+    .ai-board-screen.board-transition {
+      opacity: 0.15;
+      transform: translateY(6px);
     }
     .ai-captions {
-      font-size: 0.95rem;
+      font-size: 0.96rem;
       color: #e2e8f0;
       text-align: center;
       font-style: italic;
+      min-height: 24px;
+      transition: opacity 0.25s ease;
+    }
+    .ai-progress-track {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 12px;
+    }
+    .ai-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #8b5cf6, #c4b5fd);
+      border-radius: 999px;
+      transition: width 0.12s linear;
+    }
+    .ai-scene-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 12px;
+    }
+    .scene-pill {
+      background: rgba(255, 255, 255, 0.12);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .scene-pill:hover {
+      background: rgba(255, 255, 255, 0.24);
+      color: #fff;
+    }
+    .scene-pill.active {
+      background: #6d28d9;
+      border-color: #c4b5fd;
+      color: #fff;
+      box-shadow: 0 0 10px rgba(139, 92, 246, 0.45);
     }
     .ai-sliders-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 12px;
-      margin-bottom: 12px;
-      padding: 12px;
-      background: #f8fafc;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+      padding: 14px;
+      background: #f5f3ff;
+      border-radius: 10px;
+      border: 1px solid #ddd6fe;
+    }
+    .ai-slider-item input[type="range"] {
+      width: 100%;
+      accent-color: #6d28d9;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    .ai-step-item {
+      padding: 8px 12px;
+      margin-bottom: 6px;
       border-radius: 8px;
-      border: 1px solid var(--border-soft);
+      border-left: 3px solid transparent;
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+    .ai-step-item.active-step {
+      background: #f5f3ff;
+      border-left-color: #6d28d9;
     }
     .ai-final-box {
       margin-top: 14px;
-      padding: 12px 16px;
+      padding: 14px 18px;
       background: #f3e8ff;
       border-left: 4px solid #6d28d9;
       border-radius: 8px;
     }
     .ai-pitfalls-box {
       margin-top: 12px;
-      padding: 12px 16px;
+      padding: 14px 18px;
       background: #fffbeb;
       border-left: 4px solid #f59e0b;
       border-radius: 8px;
@@ -382,12 +456,12 @@
     <div id="library-section" class="hidden">
       <div id="student-level-badge" class="student-badge hidden"></div>
 
-      <!-- VISUAL & VIDEO AI MATHS TUTOR (AT TOP) -->
+      <!-- VISUAL & VIDEO AI MATHS TUTOR -->
       <section id="ai-visual-tutor" class="card ai-tutor-card">
-        <span class="tag">24/7 AI Study Assistant</span>
+        <span class="tag">24/7 Interactive AI Study Assistant</span>
         <h2 style="text-align:left; margin:8px 0 6px;">Visual & Video AI Maths Tutor</h2>
         <p style="font-size:0.92rem; color:#4b5563; margin-bottom:16px;">
-          Ask any Form 3 to Upper  maths question or upload a photo of a past-paper problem to get a step-by-step KaTeX derivation, interactive 2D/3D graph, and narrated chalkboard video.
+          Ask any Form 3 to Upper 6 maths question or upload a photo of a past-paper problem for step-by-step KaTeX derivations, 60fps interactive 2D/3D graphs with parameter sliders, and a narrated chalkboard lesson.
         </p>
 
         <div class="ai-controls-row">
@@ -395,14 +469,14 @@
           <select id="aiLevelSelect">
             <option value="Form 3 - O-Level / IGCSE Maths">Form 3 / O-Level / IGCSE Maths</option>
             <option value="O-Level / IGCSE Additional Maths">O-Level / IGCSE Additional Maths</option>
-            <option value="A-Level Pure & Further Maths" selected>Lower / Upper (AS & A-Level)</option>
+            <option value="A-Level Pure & Further Maths" selected>Lower 6 / Upper 6 (AS & A-Level)</option>
           </select>
 
           <label for="aiImageInput" style="font-weight:600; color:var(--navy-dark);">Problem Image (Optional):</label>
           <input type="file" id="aiImageInput" accept="image/*" />
         </div>
 
-        <textarea id="aiQuestion" class="ai-textarea" rows="3" placeholder="e.g., Find the turning points of y = x^3 - 3x^2 + 2 and sketch the curve..."></textarea>
+        <textarea id="aiQuestion" class="ai-textarea" rows="3" placeholder="e.g., Find the turning points of y = x^3 - 3x^2 + 2, show the tangent at x = 1, and sketch the curve..."></textarea>
 
         <button type="button" id="aiAskBtn" class="btn-primary" style="margin-top:12px; border:none; cursor:pointer;" onclick="askPortalTutor()">
           ▶ Solve & Play Visual Explanation
@@ -416,27 +490,35 @@
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
               <strong style="color:#c4b5fd;">Animated Chalkboard Lesson</strong>
               <div style="display:flex; gap:6px;">
-                <button type="button" class="ctrl-btn" onclick="playPortalVideo()">▶ Replay</button>
+                <button type="button" class="ctrl-btn" onclick="playPortalVideo(0)">▶ Replay All</button>
                 <button type="button" class="ctrl-btn" onclick="stopPortalVideo()">■ Stop Voice</button>
               </div>
             </div>
             <div id="aiVideoBoard" class="ai-board-screen"></div>
             <div id="aiVideoCaptions" class="ai-captions"></div>
+            <div class="ai-progress-track">
+              <div id="aiProgressFill" class="ai-progress-fill"></div>
+            </div>
+            <div id="aiScenePills" class="ai-scene-pills"></div>
           </div>
 
           <!-- Interactive 2D/3D Graph -->
-          <div id="aiPlotCard" style="border:1px solid var(--border-soft); border-radius:10px; padding:14px; margin-bottom:18px; background:#fff;">
+          <div id="aiPlotCard" style="border:1px solid var(--border-soft); border-radius:12px; padding:16px; margin-bottom:18px; background:#fff;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <span style="font-size:0.84rem; font-weight:600; color:#4b5563;">Tip: Drag sliders to morph parameters, scroll to zoom, or hover any point on the curve.</span>
+              <button type="button" class="btn-edit" id="aiResetSlidersBtn" style="display:none;" onclick="resetPortalSliders()">Reset Parameters</button>
+            </div>
             <div id="aiSlidersContainer" class="ai-sliders-grid" style="display:none;"></div>
-            <div id="aiPlot" style="width:100%; height:430px;"></div>
+            <div id="aiPlot" style="width:100%; height:460px;"></div>
           </div>
 
           <!-- Step-by-Step Solution -->
-          <div style="border:1px solid var(--border-soft); border-radius:10px; padding:18px; background:#fff;">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <div style="border:1px solid var(--border-soft); border-radius:12px; padding:20px; background:#fff;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
               <h3 style="margin:0;">Step-by-Step Solution</h3>
               <span id="aiTopicBadge" class="tag"></span>
             </div>
-            <ol id="aiStepsList" style="line-height:1.7; padding-left:20px;"></ol>
+            <ol id="aiStepsList" style="line-height:1.75; padding-left:20px;"></ol>
             <div id="aiFinalAnswer" class="ai-final-box"></div>
             <div id="aiPitfallsBox" class="ai-pitfalls-box" style="display:none;"></div>
           </div>
@@ -488,14 +570,17 @@
     // AI Tutor state
     let portalLesson = null;
     let portalSliders = {};
+    let portalDefaultSliders = {};
     let portalVideoPlaying = false;
+    let currentCurveFraction = 1.0;
+    let animFrameId = null;
 
     // Load YouTube IFrame API for custom in-site controls
     const ytScript = document.createElement("script");
     ytScript.src = "https://www.youtube.com/iframe_api";
     document.head.appendChild(ytScript);
 
-    // Block right-click ("Open in new tab" / "Inspect" / "Copy link") across the entire page for students
+    // Block right-click across the entire page for students
     document.addEventListener("contextmenu", (e) => {
       if (!isAdmin) {
         e.preventDefault();
@@ -504,7 +589,6 @@
       }
     }, true);
 
-    // Block middle-click / Ctrl+click / Shift+click from opening links in a new tab for students
     document.addEventListener("auxclick", (e) => {
       if (!isAdmin) {
         e.preventDefault();
@@ -523,7 +607,6 @@
       }
     }, true);
 
-    // Press 'F' on keyboard to toggle fullscreen on active video
     document.addEventListener("keydown", (e) => {
       if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT") return;
       if ((e.key === "f" || e.key === "F") && activeBoxId) {
@@ -757,7 +840,6 @@
             librarySection.classList.remove("hidden");
             studentBadge.textContent = `Enrolled Class: ${assignedLevel}`;
             studentBadge.classList.remove("hidden");
-            // Pre-select matching AI syllabus level for the student
             const aiLevelEl = document.getElementById("aiLevelSelect");
             if (assignedLevel.includes("Additional-Maths")) {
               aiLevelEl.value = "O-Level / IGCSE Additional Maths";
@@ -1103,7 +1185,7 @@
       renderLessons(e.target.dataset.level);
     });
 
-    // ---------- VISUAL & VIDEO AI TUTOR LOGIC ----------
+    // ---------- SMOOTH 60FPS & HIGH-DETAIL VISUAL AI TUTOR ----------
 
     function renderPortalLatex(el) {
       if (window.renderMathInElement) {
@@ -1126,18 +1208,50 @@
       });
     }
 
-    function drawPortalPlot(fraction = 1.0) {
+    function easeInOutCubic(t) {
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    function animateCurveTo(targetFraction, durationMs = 950) {
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      const startFraction = currentCurveFraction;
+      const delta = targetFraction - startFraction;
+      if (Math.abs(delta) < 0.005) {
+        currentCurveFraction = targetFraction;
+        drawPortalPlot(targetFraction);
+        return;
+      }
+      const startTime = performance.now();
+      function step(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(1, elapsed / durationMs);
+        const eased = easeInOutCubic(progress);
+        currentCurveFraction = startFraction + delta * eased;
+        drawPortalPlot(currentCurveFraction);
+        if (progress < 1 && portalVideoPlaying) {
+          animFrameId = requestAnimationFrame(step);
+        } else {
+          currentCurveFraction = targetFraction;
+          drawPortalPlot(targetFraction);
+          animFrameId = null;
+        }
+      }
+      animFrameId = requestAnimationFrame(step);
+    }
+
+    function drawPortalPlot(fraction = 1.0, activePointIndex = -1) {
       if (!portalLesson || portalLesson.plot_type === "none" || !window.Plotly) return;
       const keys = Object.keys(portalSliders);
       const vals = keys.map(k => portalSliders[k]);
-      const frac = Math.max(0.05, Math.min(1.0, fraction));
+      const frac = Math.max(0.03, Math.min(1.0, fraction));
 
       if (portalLesson.plot_type === "2d") {
         const traces = portalLesson.curves_2d.map(c => {
-          const totalN = 350;
+          const totalN = 800; // High-resolution curve sampling
           const visN = Math.max(2, Math.ceil(totalN * frac));
           const step = (c.param_max - c.param_min) / (totalN - 1);
           const xs = [], ys = [];
+          let prevY = null;
 
           if (c.mode === "cartesian") {
             const fnY = new Function("x", ...keys, "return " + c.y_expr + ";");
@@ -1146,50 +1260,134 @@
               xs.push(x);
               try {
                 const y = fnY(x, ...vals);
-                ys.push(Number.isFinite(y) && Math.abs(y) < 1e4 ? y : null);
-              } catch { ys.push(null); }
+                if (!Number.isFinite(y) || Math.abs(y) > 1e4) {
+                  ys.push(null);
+                  prevY = null;
+                } else if (prevY !== null && Math.abs(y - prevY) > 35 && Math.sign(y) !== Math.sign(prevY)) {
+                  // Break vertical asymptote jumps cleanly (e.g. tan(x), 1/(x-a))
+                  ys.push(null);
+                  prevY = y;
+                } else {
+                  ys.push(y);
+                  prevY = y;
+                }
+              } catch {
+                ys.push(null);
+                prevY = null;
+              }
             }
           } else if (c.mode === "parametric") {
             const fnX = new Function("t", ...keys, "return " + c.x_expr + ";");
             const fnY = new Function("t", ...keys, "return " + c.y_expr + ";");
             for (let i = 0; i < visN; i++) {
               const t = c.param_min + i * step;
-              try { xs.push(fnX(t, ...vals)); ys.push(fnY(t, ...vals)); } catch { xs.push(null); ys.push(null); }
+              try {
+                const px = fnX(t, ...vals);
+                const py = fnY(t, ...vals);
+                xs.push(Number.isFinite(px) ? px : null);
+                ys.push(Number.isFinite(py) ? py : null);
+              } catch { xs.push(null); ys.push(null); }
             }
           } else if (c.mode === "polar") {
             const fnR = new Function("theta", ...keys, "return " + c.r_expr + ";");
             for (let i = 0; i < visN; i++) {
               const th = c.param_min + i * step;
-              try { const r = fnR(th, ...vals); xs.push(r * Math.cos(th)); ys.push(r * Math.sin(th)); } catch { xs.push(null); ys.push(null); }
+              try {
+                const r = fnR(th, ...vals);
+                xs.push(r * Math.cos(th));
+                ys.push(r * Math.sin(th));
+              } catch { xs.push(null); ys.push(null); }
             }
           }
+
           return {
-            x: xs, y: ys, mode: "lines", name: c.label,
+            x: xs,
+            y: ys,
+            mode: "lines",
+            name: c.label,
             fill: c.fill_to_zero ? "tozeroy" : "none",
-            line: { color: c.color, width: 3, dash: c.dash }
+            fillcolor: c.fill_to_zero ? "rgba(79, 70, 229, 0.16)" : undefined,
+            line: { color: c.color, width: 3.2, dash: c.dash, shape: "spline", smoothing: 0.6 },
+            hovertemplate: `<b>${c.label}</b><br>${portalLesson.x_label || "x"}: %{x:.3f}<br>${portalLesson.y_label || "y"}: %{y:.3f}<extra></extra>`
           };
         });
 
-        if (portalLesson.highlight_points?.length && frac >= 0.75) {
+        // Leading pen-tip marker while curve is animating
+        if (frac < 0.99 && traces.length > 0) {
+          const primary = traces[0];
+          for (let j = primary.x.length - 1; j >= 0; j--) {
+            if (primary.x[j] !== null && primary.y[j] !== null) {
+              traces.push({
+                x: [primary.x[j]],
+                y: [primary.y[j]],
+                mode: "markers",
+                showlegend: false,
+                marker: { color: "#6d28d9", size: 11, line: { color: "#fff", width: 2 } }
+              });
+              break;
+            }
+          }
+        }
+
+        // Highlight key geometric points (stationary points, roots, intersections)
+        if (portalLesson.highlight_points?.length && frac >= 0.65) {
           traces.push({
             x: portalLesson.highlight_points.map(p => p.x),
             y: portalLesson.highlight_points.map(p => p.y),
             text: portalLesson.highlight_points.map(p => p.label),
-            mode: "markers+text", textposition: "top center", name: "Key Points",
-            marker: { color: "#dc2626", size: 10 }
+            mode: "markers+text",
+            textposition: "top center",
+            textfont: { size: 12, color: "#101d42", family: "sans-serif" },
+            name: "Key Points",
+            marker: {
+              color: portalLesson.highlight_points.map((_, idx) => idx === activePointIndex ? "#7c3aed" : "#dc2626"),
+              size: portalLesson.highlight_points.map((_, idx) => idx === activePointIndex ? 14 : 10),
+              line: { color: "#ffffff", width: 2 }
+            },
+            hovertemplate: "<b>%{text}</b><br>(%{x:.3f}, %{y:.3f})<extra></extra>"
           });
         }
 
         Plotly.react("aiPlot", traces, {
-          title: portalLesson.plot_title,
-          xaxis: { title: portalLesson.x_label, zeroline: true, range: portalLesson.x_range.length === 2 ? portalLesson.x_range : undefined },
-          yaxis: { title: portalLesson.y_label, zeroline: true, range: portalLesson.y_range.length === 2 ? portalLesson.y_range : undefined, scaleanchor: portalLesson.equal_aspect ? "x" : undefined },
-          margin: { t: 45, l: 50, r: 25, b: 45 }
-        }, { responsive: true });
+          title: { text: portalLesson.plot_title, font: { size: 16, color: "#101d42" } },
+          paper_bgcolor: "#ffffff",
+          plot_bgcolor: "#fafaff",
+          hovermode: "closest",
+          xaxis: {
+            title: portalLesson.x_label,
+            zeroline: true,
+            zerolinecolor: "#64748b",
+            zerolinewidth: 1.5,
+            gridcolor: "#e2e8f0",
+            showspikes: true,
+            spikemode: "across",
+            spikesnap: "cursor",
+            spikecolor: "#94a3b8",
+            spikethickness: 1,
+            range: portalLesson.x_range.length === 2 ? portalLesson.x_range : undefined
+          },
+          yaxis: {
+            title: portalLesson.y_label,
+            zeroline: true,
+            zerolinecolor: "#64748b",
+            zerolinewidth: 1.5,
+            gridcolor: "#e2e8f0",
+            showspikes: true,
+            spikemode: "across",
+            spikesnap: "cursor",
+            spikecolor: "#94a3b8",
+            spikethickness: 1,
+            range: portalLesson.y_range.length === 2 ? portalLesson.y_range : undefined,
+            scaleanchor: portalLesson.equal_aspect ? "x" : undefined
+          },
+          legend: { orientation: "h", y: -0.18 },
+          margin: { t: 48, l: 54, r: 24, b: 60 }
+        }, { responsive: true, displaylogo: false });
 
       } else if (portalLesson.plot_type === "3d" && portalLesson.surface_3d) {
         const s = portalLesson.surface_3d;
-        const N = 40, xG = [], yG = [];
+        const N = 65; // High-density 65x65 3D mesh
+        const xG = [], yG = [];
         for (let i = 0; i < N; i++) {
           xG.push(s.x_min + (i * (s.x_max - s.x_min)) / (N - 1));
           yG.push(s.y_min + (i * (s.y_max - s.y_min)) / (N - 1));
@@ -1198,36 +1396,114 @@
         const zM = yG.map(y => xG.map(x => {
           try { const z = fnZ(x, y, ...vals); return Number.isFinite(z) ? z : null; } catch { return null; }
         }));
-        Plotly.react("aiPlot", [{ type: "surface", x: xG, y: yG, z: zM, colorscale: "Viridis" }], {
-          title: portalLesson.plot_title,
-          scene: { xaxis: { title: portalLesson.x_label }, yaxis: { title: portalLesson.y_label }, zaxis: { title: portalLesson.z_label } },
-          margin: { t: 45, l: 10, r: 10, b: 10 }
-        }, { responsive: true });
+
+        const traces3D = [{
+          type: "surface",
+          x: xG,
+          y: yG,
+          z: zM,
+          colorscale: "Portland",
+          opacity: 0.94,
+          contours: {
+            z: { show: true, usecolormap: true, highlightcolor: "#ffffff", project: { z: true } }
+          },
+          lighting: { ambient: 0.65, diffuse: 0.75, specular: 0.35, roughness: 0.45 }
+        }];
+
+        if (portalLesson.highlight_points?.length) {
+          traces3D.push({
+            type: "scatter3d",
+            mode: "markers+text",
+            x: portalLesson.highlight_points.map(p => p.x),
+            y: portalLesson.highlight_points.map(p => p.y),
+            z: portalLesson.highlight_points.map(p => p.z ?? 0),
+            text: portalLesson.highlight_points.map(p => p.label),
+            textposition: "top center",
+            marker: { color: "#dc2626", size: 6 }
+          });
+        }
+
+        Plotly.react("aiPlot", traces3D, {
+          title: { text: portalLesson.plot_title, font: { size: 16, color: "#101d42" } },
+          scene: {
+            xaxis: { title: portalLesson.x_label, gridcolor: "#cbd5e1" },
+            yaxis: { title: portalLesson.y_label, gridcolor: "#cbd5e1" },
+            zaxis: { title: portalLesson.z_label, gridcolor: "#cbd5e1" },
+            camera: { eye: { x: 1.55, y: 1.55, z: 1.15 } }
+          },
+          margin: { t: 48, l: 10, r: 10, b: 10 }
+        }, { responsive: true, displaylogo: false });
       }
+    }
+
+    window.resetPortalSliders = function() {
+      if (!portalLesson?.sliders?.length) return;
+      portalLesson.sliders.forEach(sl => {
+        portalSliders[sl.name] = portalDefaultSliders[sl.name];
+        const inp = document.getElementById(`pslider_${sl.name}`);
+        const lbl = document.getElementById(`pval_${sl.name}`);
+        if (inp) inp.value = portalDefaultSliders[sl.name];
+        if (lbl) lbl.textContent = portalDefaultSliders[sl.name];
+      });
+      drawPortalPlot(1.0);
+    };
+
+    function highlightSceneUI(sceneIdx, totalScenes) {
+      document.querySelectorAll(".scene-pill").forEach((pill, i) => {
+        pill.classList.toggle("active", i === sceneIdx);
+      });
+      const fill = document.getElementById("aiProgressFill");
+      if (fill && totalScenes > 0) {
+        fill.style.width = `${Math.round(((sceneIdx + 1) / totalScenes) * 100)}%`;
+      }
+      // Highlight corresponding step in written derivation
+      const steps = document.querySelectorAll("#aiStepsList .ai-step-item");
+      steps.forEach((li, i) => {
+        const mappedIdx = Math.min(steps.length - 1, Math.floor((sceneIdx / Math.max(1, totalScenes)) * steps.length));
+        li.classList.toggle("active-step", i === mappedIdx);
+      });
     }
 
     window.stopPortalVideo = function() {
       portalVideoPlaying = false;
+      if (animFrameId) {
+        cancelAnimationFrame(animFrameId);
+        animFrameId = null;
+      }
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     };
 
-    window.playPortalVideo = async function() {
+    window.playPortalVideo = async function(startIndex = 0) {
       if (!portalLesson?.video_scenes?.length) return;
       stopPortalVideo();
       portalVideoPlaying = true;
       const board = document.getElementById("aiVideoBoard");
       const captions = document.getElementById("aiVideoCaptions");
+      const scenes = portalLesson.video_scenes;
 
-      for (const scene of portalLesson.video_scenes) {
+      if (startIndex === 0) currentCurveFraction = 0.08;
+
+      for (let i = startIndex; i < scenes.length; i++) {
         if (!portalVideoPlaying) break;
+        const scene = scenes[i];
+        highlightSceneUI(i, scenes.length);
+
+        // Smooth board fade-slide transition
+        board.classList.add("board-transition");
+        await new Promise(r => setTimeout(r, 140));
         board.innerHTML = scene.board_latex;
         captions.textContent = scene.narration;
         renderPortalLatex(board);
-        if (portalLesson.plot_type === "2d") drawPortalPlot(scene.curve_fraction);
+        board.classList.remove("board-transition");
+
+        // Smoothly glide the 2D curve to this scene's target fraction
+        if (portalLesson.plot_type === "2d") {
+          animateCurveTo(scene.curve_fraction, 1100);
+        }
 
         await new Promise(resolve => {
           if (!("speechSynthesis" in window)) {
-            setTimeout(resolve, 2500);
+            setTimeout(resolve, 2600);
             return;
           }
           const u = new SpeechSynthesisUtterance(scene.narration);
@@ -1237,8 +1513,12 @@
           window.speechSynthesis.speak(u);
         });
       }
+
       portalVideoPlaying = false;
-      if (portalLesson.plot_type === "2d") drawPortalPlot(1.0);
+      if (portalLesson.plot_type === "2d") {
+        currentCurveFraction = 1.0;
+        drawPortalPlot(1.0);
+      }
     };
 
     window.askPortalTutor = async function() {
@@ -1253,7 +1533,7 @@
 
       stopPortalVideo();
       btn.disabled = true;
-      btn.textContent = "Generating Lesson...";
+      btn.textContent = "Generating Interactive Lesson...";
       errEl.style.display = "none";
       outBox.style.display = "none";
 
@@ -1286,10 +1566,24 @@
         portalLesson = data;
         document.getElementById("aiTopicBadge").textContent = data.topic_classification;
 
+        // Build clickable scene pills
+        const pillsBox = document.getElementById("aiScenePills");
+        pillsBox.innerHTML = "";
+        (data.video_scenes || []).forEach((_, idx) => {
+          const pill = document.createElement("button");
+          pill.type = "button";
+          pill.className = "scene-pill";
+          pill.textContent = `Part ${idx + 1}`;
+          pill.onclick = () => playPortalVideo(idx);
+          pillsBox.appendChild(pill);
+        });
+
+        // Build step-by-step derivation list
         const stepsList = document.getElementById("aiStepsList");
         stepsList.innerHTML = "";
         data.explanation_steps.forEach(s => {
           const li = document.createElement("li");
+          li.className = "ai-step-item";
           li.textContent = s;
           stepsList.appendChild(li);
         });
@@ -1309,17 +1603,22 @@
 
         const plotCard = document.getElementById("aiPlotCard");
         const slidersBox = document.getElementById("aiSlidersContainer");
+        const resetBtn = document.getElementById("aiResetSlidersBtn");
         portalSliders = {};
+        portalDefaultSliders = {};
 
         if (data.plot_type !== "none") {
           plotCard.style.display = "block";
           if (data.sliders?.length) {
             slidersBox.style.display = "grid";
+            resetBtn.style.display = "inline-block";
             slidersBox.innerHTML = "";
             data.sliders.forEach(sl => {
               portalSliders[sl.name] = sl.default_val;
+              portalDefaultSliders[sl.name] = sl.default_val;
               const div = document.createElement("div");
-              div.innerHTML = `<label style="display:flex;justify-content:space-between;font-size:0.85rem;font-weight:600;"><span>${sl.label} (${sl.name})</span><span id="pval_${sl.name}">${sl.default_val}</span></label><input type="range" min="${sl.min_val}" max="${sl.max_val}" step="${sl.step}" value="${sl.default_val}" style="width:100%;" />`;
+              div.className = "ai-slider-item";
+              div.innerHTML = `<label style="display:flex;justify-content:space-between;font-size:0.86rem;font-weight:600;color:var(--navy-dark);"><span>${sl.label} (${sl.name})</span><span id="pval_${sl.name}" style="color:#6d28d9;">${sl.default_val}</span></label><input id="pslider_${sl.name}" type="range" min="${sl.min_val}" max="${sl.max_val}" step="${sl.step}" value="${sl.default_val}" />`;
               div.querySelector("input").addEventListener("input", e => {
                 portalSliders[sl.name] = parseFloat(e.target.value);
                 document.getElementById(`pval_${sl.name}`).textContent = portalSliders[sl.name];
@@ -1329,13 +1628,15 @@
             });
           } else {
             slidersBox.style.display = "none";
+            resetBtn.style.display = "none";
           }
+          currentCurveFraction = 1.0;
           drawPortalPlot(1.0);
         } else {
           plotCard.style.display = "none";
         }
 
-        playPortalVideo();
+        playPortalVideo(0);
       } catch (err) {
         errEl.textContent = "Error: " + err.message;
         errEl.style.display = "block";
